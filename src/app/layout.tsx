@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import { Nunito } from 'next/font/google';
 import { connection } from 'next/server';
 import type { ReactNode } from 'react';
+import { OfflineBanner } from '@/components/offline-banner';
 import { messages } from '@/lib/messages';
 import './globals.css';
 
@@ -20,7 +21,10 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   await connection();
   return (
     <html lang="en" className={nunito.variable}>
-      <body>{children}</body>
+      <body>
+        <OfflineBanner />
+        {children}
+      </body>
     </html>
   );
 }
