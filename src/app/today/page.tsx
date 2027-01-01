@@ -1,12 +1,17 @@
 import Link from 'next/link';
+import { Avatar } from '@/components/avatar';
+import { FamilyCircle } from '@/components/family-circle';
 import { ItemRow } from '@/components/item-row';
 import { Nav } from '@/components/nav';
 import { ReminderSetup } from '@/components/reminder-setup';
+import { Ring } from '@/components/ring';
+import { SetupGuide } from '@/components/setup-guide';
 import { formatDay, manilaDate } from '@/lib/dates';
 import { requireCaregiver } from '@/lib/db/server';
 import { messages } from '@/lib/messages';
 import { readRecords } from '@/lib/records/read';
 import { buildToday, daysLeft, REFILL_DAYS } from '@/lib/records/schedule';
+import { readSetup } from '@/lib/setup/read';
 
 const t = messages.today;
 
@@ -41,10 +46,35 @@ export default async function TodayPage() {
   const self = consented.find((p) => p.relation === 'self');
   const needsCheckup = !visible.checkups.some((c) => c.profile_id === self?.id && new Date(c.due_at) > now);
 
+  // What still needs a look today, per person: unmarked items that have come due, and low supplies.
+  const circle = consented.map((p) => ({
+    id: p.id,
+    name: p.nickname,
+    waiting: items.filter((i) => i.profileId === p.id && i.missed).length + low.filter((x) => x.medicine.profile_id === p.id).length,
+    own: p.relation === 'self',
+  }));
+
+  const due = items.filter((i) => i.date === today);
+  const marked = due.filter((i) => i.done).length;
+  const setup = await readSetup(db);
+
   return (
     <main>
-      <h1>{messages.nav.today}</h1>
-      <p className="muted">{formatDay(now)}</p>
+      <header className="hello">
+        {self && <Avatar name={self.nickname} />}
+        <p>{self && <span>{t.hello(self.nickname)}</span>}<span className="muted">{formatDay(now)}</span></p>
+      </header>
+      <h1>{t.title}</h1>
+      <SetupGuide steps={setup} />
+      {due.length > 0 && (
+        <section className="card summary">
+          <Ring part={marked} whole={due.length} label={`${marked}/${due.length}`} />
+          <p>
+            <strong>{t.marked(marked, due.length)}</strong>
+            <span className="muted">{marked === due.length ? t.allMarked : t.markedNote}</span>
+          </p>
+        </section>
+      )}
       {consented.map((p) => {
         const mine = items.filter((i) => i.profileId === p.id);
         const supplies = low.filter((x) => x.medicine.profile_id === p.id);
@@ -77,11 +107,12 @@ export default async function TodayPage() {
           </section>
         );
       })}
-      {consented.length === 1 && (
+      {!setup && consented.length === 1 && (
         <p className="card">
           {t.emptyFamily} <Link href="/family">{t.addFamily}</Link>
         </p>
       )}
+      <FamilyCircle self={circle.find((p) => p.own) ?? null} others={circle.filter((p) => !p.own)} />
       {process.env.VAPID_PUBLIC_KEY && <ReminderSetup publicKey={process.env.VAPID_PUBLIC_KEY} />}
       <p className="muted">{t.helper}</p>
       <Nav current="today" />

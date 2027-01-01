@@ -25,7 +25,7 @@ test('export, delete a member after typing their name, then delete the account',
   await page.getByText('Delete your account').click();
   await page.getByLabel('To confirm, type Liza').fill('Liza');
   await page.getByRole('button', { name: 'Delete for good' }).click();
-  await expect(page).toHaveURL('/');
+  await expect(page).toHaveURL(/\/login$/);
   await page.goto('/today');
   await expect(page).toHaveURL(/\/login$/);
 });

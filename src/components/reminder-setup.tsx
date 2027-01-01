@@ -56,7 +56,7 @@ export function ReminderSetup({ publicKey }: { publicKey: string }) {
 
   if (state === 'checking') return null;
   return (
-    <section className="card">
+    <section className="card" id="reminders">
       <h2>{t.title}</h2>
       {state === 'on' && <p role="status">{t.on}</p>}
       {state === 'denied' && <p>{t.denied}</p>}

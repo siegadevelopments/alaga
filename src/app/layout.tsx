@@ -14,7 +14,7 @@ export const metadata: Metadata = {
   icons: { apple: '/icons/icon-192.png' },
 };
 
-export const viewport: Viewport = { themeColor: '#A4472B' };
+export const viewport: Viewport = { themeColor: '#F4F6EE' };
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
   // A fresh security nonce needs each page to render per request.
