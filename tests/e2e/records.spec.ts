@@ -16,7 +16,7 @@ test('a caregiver adds a medicine and a pick-up, then marks and undoes a dose', 
   await page.getByText('Add a medicine').click();
   await page.getByLabel('Medicine name').fill('Sample vitamin');
   await page.getByLabel('Time 1').fill('23:59');
-  await page.getByLabel('Doses on hand (optional)').first().fill('3');
+  await page.locator('#medicine-supply').fill('3');
   await page.getByRole('button', { name: 'Save' }).click();
   await expect(page.getByText('About 3 days left')).toBeVisible();
 

@@ -24,7 +24,7 @@ async function insert(table: 'medicines' | 'checkups' | 'errands', row: Record<s
 }
 
 export async function addMedicine(profileId: string, state: FormState, form: FormData): Promise<FormState> {
-  const input = medicineSchema.safeParse({ ...Object.fromEntries(form), times: form.getAll('times').filter(Boolean) });
+  const input = medicineSchema.safeParse({ ...Object.fromEntries(form), name: form.get('title'), times: form.getAll('times').filter(Boolean) });
   if (!input.success) return invalid;
   const m = input.data;
   return insert('medicines', {

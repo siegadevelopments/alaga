@@ -8,6 +8,7 @@ import { idSchema } from '@/lib/family/schema';
 import { messages } from '@/lib/messages';
 import { readRecords } from '@/lib/records/read';
 import { ConsentCard } from './consent-card';
+import { MessageBox } from './message-box';
 import { CheckupForm, ErrandForm, MedicineForm } from './record-forms';
 import { CheckupList, ErrandList, MedicineList } from './record-lists';
 
@@ -30,6 +31,13 @@ export default async function MemberPage({ params }: { params: Promise<{ id: str
     <main>
       <h1>{profile.data.nickname}</h1>
       <ConsentCard profileId={id} nickname={profile.data.nickname} kind={kind} consent={consent} />
+      <MessageBox
+        profileId={id}
+        nickname={profile.data.nickname}
+        locked={consent.state !== 'active'}
+        today={today}
+        medicines={records.medicines.filter((m) => !m.end_date || m.end_date >= today).map((m) => ({ id: m.id, name: m.name }))}
+      />
       {consent.state === 'active' && (
         <>
           <h2>{t.medicines}</h2>

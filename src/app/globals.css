@@ -95,3 +95,7 @@ form > button, form > .button { margin-top: 16px; }
 .list a { display: block; text-decoration: none; color: var(--text); }
 .done { color: var(--care); font-weight: 700; margin: 8px 0 0; }
 details > summary { min-height: 48px; display: flex; align-items: center; color: var(--primary); font-weight: 600; cursor: pointer; }
+.emergency { background: var(--urgent); color: #fff; border-radius: var(--radius-card); padding: 16px; margin-block: 12px; }
+.emergency .button { background: #fff; border-color: #fff; color: var(--urgent); width: 100%; }
+fieldset { border: 0; padding: 0; margin: 12px 0 0; min-width: 0; }
+legend { font-weight: 600; }
