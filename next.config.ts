@@ -9,6 +9,9 @@ const securityHeaders = [
 
 const config: NextConfig = {
   poweredByHeader: false,
+  // Stops `next dev` writing its own instructions into AGENTS.md; only the project owner decides what is there.
+  agentRules: false,
+  experimental: { agentUpgrade: false },
   async headers() {
     return [
       { source: '/:path*', headers: securityHeaders },
