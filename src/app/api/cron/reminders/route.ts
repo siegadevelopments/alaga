@@ -11,7 +11,14 @@ export async function POST(request: Request) {
   if (!secret || !timingSafeEqual(digest(given), digest(`Bearer ${secret}`))) {
     return new Response(null, { status: 401 });
   }
-  const results = await runReminders(adminClient(), new Date(), webPushSend());
+  const db = adminClient();
+  const results = await runReminders(db, new Date(), webPushSend());
+  // Nothing is purged until the lawyer's retention period is set.
+  const keepDays = Number(process.env.CONSENT_RETENTION_DAYS);
+  if (keepDays >= 1) {
+    const purged = await db.rpc('purge_consent_records', { keep_days: keepDays });
+    if (purged.error) console.error('consent_purge_failed');
+  }
   // Counts only: no names or record details in logs.
   console.log('reminders', JSON.stringify(results));
   return Response.json(results);

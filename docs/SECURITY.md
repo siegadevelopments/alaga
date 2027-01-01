@@ -13,7 +13,9 @@ Health details are sensitive personal information under the Data Privacy Act of 
 | Food restrictions (per member) | Meals | Profile deletion |
 | Household size, budget | Meals and totals | Account deletion |
 | Proof of consent (opaque profile ID, notice version, outcome, times) | Show consent was given | After a period the lawyer sets |
-| Push subscription | Reminders | When turned off or dead |
+| Push subscription | Reminders | When turned off, signed out or dead |
+| Reminder log (record IDs and times) | Send each reminder once | Account deletion |
+| Daily count of AI requests | Limit use and cost | Account deletion |
 
 Data is otherwise kept until the caregiver deletes it. Do not collect anything else (no full birthdate, home address, ID numbers or photos). Message text is not stored.
 

@@ -99,3 +99,5 @@ details > summary { min-height: 48px; display: flex; align-items: center; color:
 .emergency .button { background: #fff; border-color: #fff; color: var(--urgent); width: 100%; }
 fieldset { border: 0; padding: 0; margin: 12px 0 0; min-width: 0; }
 legend { font-weight: 600; }
+.settings-link { position: absolute; top: 8px; right: 16px; display: inline-flex; align-items: center; min-height: 48px; }
+main { padding-top: 40px; }

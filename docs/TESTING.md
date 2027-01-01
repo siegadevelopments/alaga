@@ -38,6 +38,10 @@ The last five groups must pass every case. The 90% figure is a starting target t
 
 Run it after any change to the prompt, model or effort, and record the cost.
 
+## Running tests
+
+`test:db`, `test:e2e` and `test:load` need Docker and `npx supabase start`. `test:e2e` uses a stand-in for the AI and reads keys from `.env.local`.
+
 ## Reminder load test
 
 Run it after changing the reminder job and before each release, with `npm run test:load`. Never send to real push services. The size and time limit are in U5; revisit them when real usage is known.
