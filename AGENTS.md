@@ -11,6 +11,7 @@ Alaga (working name) is a family health assistant for Filipino caregivers. One c
 | `docs/DESIGN.md` | Touching any screen or user-facing text |
 | `docs/STYLE.md` | Writing code |
 | `docs/TESTING.md` | Writing or running tests |
+| `docs/ROADMAP.md` | Starting or ending a day: check the plan, then record what was done |
 
 ## Never
 
