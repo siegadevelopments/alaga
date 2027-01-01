@@ -32,5 +32,12 @@ export async function exportProfile(db: SupabaseClient, profileId: string) {
     }
     records[table] = rows;
   }
-  return { exportedAt: new Date().toISOString(), profile: profile.data, records };
+  // The sign-in name belongs to the caregiver, so it goes with their own copy.
+  let username: string | undefined;
+  if (profile.data.relation === 'self') {
+    const named = await db.from('usernames').select('username').maybeSingle();
+    if (named.error) throw new Error('export_failed');
+    username = named.data?.username;
+  }
+  return { exportedAt: new Date().toISOString(), profile: profile.data, username, records };
 }

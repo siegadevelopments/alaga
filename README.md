@@ -26,3 +26,11 @@ Login codes arrive in the test mailbox. Message entry and meal ideas need `ANTHR
 - Before real users: complete the launch checklist in `docs/SECURITY.md`.
 - Hosted database: apply the migrations, then run `supabase/schedule-reminders.sql` once.
 - Withdraw a family member's consent: `node --env-file=<env file> scripts/withdraw-consent.ts <profile-id>`. The profile ID is in their exported file.
+
+## Google sign-in
+
+1. In Google Cloud Console, create an OAuth client of type "Web application".
+2. Add the redirect URI `http://127.0.0.1:54321/auth/v1/callback` (for a hosted project, use the one Supabase shows).
+3. Put the client ID and secret in `.env`, which Git ignores, as `SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID` and `SUPABASE_AUTH_EXTERNAL_GOOGLE_SECRET`.
+4. Set `auth.external.google.enabled` to `true` in `supabase/config.jsonc`, and add `GOOGLE_LOGIN=on` to `.env.local`.
+5. Run `npx supabase stop && npx supabase start`, then restart the app.

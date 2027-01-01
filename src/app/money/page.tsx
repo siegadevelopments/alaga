@@ -1,4 +1,5 @@
 import { Nav } from '@/components/nav';
+import { Ring } from '@/components/ring';
 import { SubmitButton } from '@/components/submit-button';
 import { formatDay, manilaDate } from '@/lib/dates';
 import { requireCaregiver } from '@/lib/db/server';
@@ -36,8 +37,13 @@ export default async function MoneyPage() {
       <h1>{t.title}</h1>
       <section className="card">
         <h2>{t.thisMonth}</h2>
-        <p><strong>{formatPesos(total)}</strong></p>
-        {budget !== null && <p className="muted">{t.budgetOf(formatPesos(budget))}</p>}
+        <div className="summary">
+          {budget !== null && budget > 0 && <Ring part={total} whole={budget} label="₱" />}
+          <p>
+            <strong className="big">{formatPesos(total)}</strong>
+            {budget !== null && <span className="muted">{t.budgetOf(formatPesos(budget))}</span>}
+          </p>
+        </div>
         {over > 0 && <p className="notice">{t.over(formatPesos(over))}</p>}
       </section>
       {rows.length === 0 && <p className="muted">{t.empty}</p>}

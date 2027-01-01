@@ -12,7 +12,7 @@ const t = messages.family;
 export function AddMemberForm() {
   const [error, action, adding] = useActionState(addMember, null);
   return (
-    <form action={action} onSubmit={keepFields(action)} className="card">
+    <form action={action} onSubmit={keepFields(action)} className="card" id="add-member">
       <h2>{t.add}</h2>
       {error && <p role="alert" className="notice">{error}</p>}
       <label htmlFor="nickname">{t.nickname}</label>

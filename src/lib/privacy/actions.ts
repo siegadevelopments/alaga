@@ -28,11 +28,11 @@ export async function deleteAccount(_: string | null, form: FormData): Promise<s
   const removed = await adminClient().auth.admin.deleteUser(userId);
   if (removed.error) return messages.states.error;
   await db.auth.signOut({ scope: 'local' });
-  redirect('/');
+  redirect('/login');
 }
 
 export async function signOut() {
   const { db } = await requireCaregiver();
   await db.auth.signOut({ scope: 'local' });
-  redirect('/');
+  redirect('/login');
 }

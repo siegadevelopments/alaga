@@ -7,6 +7,8 @@ Health details are sensitive personal information under the Data Privacy Act of 
 | Data | Why | Removed |
 |---|---|---|
 | Caregiver email | Login | Account deletion |
+| Username and password (stored only as a hash by the login service) | Login | Account deletion |
+| Google account email and name, if that sign-in is used | Login | Account deletion |
 | Member nickname, relation, birth year | Reminders, adult or child | Profile deletion |
 | Medicines, supply counts, check-ups, taken or done marks, spending | The product | Profile deletion |
 | Pick-ups and errands (title, time, short place name) | Reminders | Profile deletion |
@@ -24,7 +26,10 @@ Data is otherwise kept until the caregiver deletes it. Do not collect anything e
 - Row-level security on every table, keyed to the signed-in caregiver.
 - The service-role key is server-only, and used only by the reminder job, the consent page and deletion. Each such use must filter by owner itself, because it bypasses row-level security.
 - Check ownership on the server for every ID received from a browser.
-- One-time login codes expire and are rate-limited. Sessions use secure, HTTP-only cookies.
+- Sign-in is by username or email with a password, by emailed code, or with Google. One-time codes expire and are rate-limited.
+- A new password account proves its email with a code before the password is set, which replaces any password someone else set on that address (`tests/db/signin.test.ts`).
+- A failed password sign-in gives one message for every cause. Only the server can turn a username into an email address.
+- Before launch: add a CAPTCHA or per-visitor rate limit. The login service sees the app server's address, so its limits are shared by everyone. Sessions use secure, HTTP-only cookies.
 
 ## Consent
 

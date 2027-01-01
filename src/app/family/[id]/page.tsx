@@ -1,5 +1,6 @@
 import { notFound } from 'next/navigation';
 import { Nav } from '@/components/nav';
+import { SetupGuide } from '@/components/setup-guide';
 import { readConsent } from '@/lib/consent/read';
 import { consentKind } from '@/lib/consent/status';
 import { manilaDate } from '@/lib/dates';
@@ -7,6 +8,7 @@ import { requireCaregiver } from '@/lib/db/server';
 import { idSchema } from '@/lib/family/schema';
 import { messages } from '@/lib/messages';
 import { readRecords } from '@/lib/records/read';
+import { readSetup } from '@/lib/setup/read';
 import { ConsentCard } from './consent-card';
 import { MessageBox } from './message-box';
 import { CheckupForm, ErrandForm, MedicineForm } from './record-forms';
@@ -30,6 +32,8 @@ export default async function MemberPage({ params }: { params: Promise<{ id: str
   return (
     <main>
       <h1>{profile.data.nickname}</h1>
+      <SetupGuide steps={await readSetup(db)} />
+      <div id="consent">
       <ConsentCard
         profileId={id}
         nickname={profile.data.nickname}
@@ -37,6 +41,7 @@ export default async function MemberPage({ params }: { params: Promise<{ id: str
         kind={kind}
         consent={consent}
       />
+      </div>
       <MessageBox
         profileId={id}
         nickname={profile.data.nickname}
@@ -44,6 +49,7 @@ export default async function MemberPage({ params }: { params: Promise<{ id: str
         today={today}
         medicines={records.medicines.filter((m) => !m.end_date || m.end_date >= today).map((m) => ({ id: m.id, name: m.name }))}
       />
+      <div id="add-records" />
       {consent.state === 'active' && (
         <>
           <h2>{t.medicines}</h2>
