@@ -21,7 +21,8 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   await connection();
   return (
     <html lang="en" className={nunito.variable}>
-      <body>
+      {/* Browser extensions add attributes to body before React loads. This ignores those, not the content. */}
+      <body suppressHydrationWarning>
         <OfflineBanner />
         {children}
       </body>
