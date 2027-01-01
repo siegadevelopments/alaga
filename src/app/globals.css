@@ -1,0 +1,79 @@
+:root {
+  --background: #fff8f1;
+  --surface: #ffffff;
+  --text: #2e2420;
+  --text-muted: #6b5a50;
+  --primary: #a4472b;
+  --care: #2f6b4f;
+  --soft: #fbe9e1;
+  --notice-bg: #fff1d6;
+  --notice-text: #7a4f00;
+  --urgent: #b3261e;
+  --radius-card: 16px;
+  --radius-button: 12px;
+  --shadow: 0 2px 8px rgb(46 36 32 / 8%);
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--background);
+  color: var(--text);
+  font: 1.0625rem/1.5 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  overflow-wrap: anywhere;
+}
+
+h1, h2, h3 { font-family: var(--font-heading), system-ui, sans-serif; line-height: 1.25; }
+h1 { font-size: 1.75rem; }
+h2 { font-size: 1.25rem; }
+a { color: var(--primary); }
+
+main { max-width: 34rem; margin: 0 auto; padding: 16px 16px 96px; }
+
+.card {
+  background: var(--surface);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow);
+  padding: 16px;
+  margin-block: 12px;
+}
+.card-soft { background: var(--soft); }
+.muted { color: var(--text-muted); }
+
+button, .button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 12px 20px;
+  border: 2px solid var(--primary);
+  border-radius: var(--radius-button);
+  background: var(--primary);
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+.button-secondary { background: var(--surface); color: var(--primary); }
+
+label { display: block; font-weight: 600; margin-top: 12px; }
+input, select, textarea {
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 12px;
+  border: 1px solid var(--text-muted);
+  border-radius: var(--radius-button);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+}
+input[type='checkbox'] { width: 24px; min-height: 24px; flex: none; }
+.check { display: flex; gap: 12px; align-items: flex-start; }
+
+:focus-visible { outline: 3px solid var(--care); outline-offset: 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
+}

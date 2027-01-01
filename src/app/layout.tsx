@@ -1,0 +1,26 @@
+import type { Metadata, Viewport } from 'next';
+import { Nunito } from 'next/font/google';
+import { connection } from 'next/server';
+import type { ReactNode } from 'react';
+import { messages } from '@/lib/messages';
+import './globals.css';
+
+const nunito = Nunito({ subsets: ['latin'], variable: '--font-heading' });
+
+export const metadata: Metadata = {
+  title: messages.appName,
+  description: messages.tagline,
+  icons: { apple: '/icons/icon-192.png' },
+};
+
+export const viewport: Viewport = { themeColor: '#A4472B' };
+
+export default async function RootLayout({ children }: { children: ReactNode }) {
+  // A fresh security nonce needs each page to render per request.
+  await connection();
+  return (
+    <html lang="en" className={nunito.variable}>
+      <body>{children}</body>
+    </html>
+  );
+}
