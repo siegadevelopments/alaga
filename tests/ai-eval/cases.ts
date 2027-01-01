@@ -49,6 +49,10 @@ export const cases: Case[] = [
   supply('bumili ako, 60 na ang vitamins', 'vitamins', 60),
   supply('ubos na yung cetirizine', 'cetirizine', 0),
 
+  { group: 'reading', text: 'gumastos ako 850 sa gamot kanina', expect: { kind: 'spending', amountPesos: 850, date: '2027-01-08' } },
+  { group: 'reading', text: 'paid 1,500 consultation fee yesterday', expect: { kind: 'spending', amountPesos: 1500, date: '2027-01-07' } },
+  { group: 'reading', text: 'lab test 620.50 Jan 5', expect: { kind: 'spending', amountPesos: 620.5, date: '2027-01-05' } },
+
   { group: 'missing', text: 'Losartan sa umaga', expect: { times: [] } },
   { group: 'missing', text: 'metformin after lunch', expect: { times: [] } },
   { group: 'missing', text: 'may gamot siya sa gabi', expect: { times: [] } },

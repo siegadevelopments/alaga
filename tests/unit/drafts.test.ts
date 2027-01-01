@@ -6,7 +6,7 @@ import { otherPersonNamed, type Person } from '@/lib/ai/screen';
 
 const reading = {
   kind: 'errand', emergency: false, medicalQuestion: false, aboutSomeoneElse: false, title: 'Sundo', dose: null,
-  times: [], date: '2027-01-08', time: '15:00', place: null, count: null, weekly: false,
+  times: [], date: '2027-01-08', time: '15:00', place: null, count: null, amountPesos: null, weekly: false,
 };
 
 // A stand-in for the network, so the real library code builds the request and reads the reply.

@@ -1,4 +1,4 @@
-export const PROMPT_VERSION = '2027-01-01.1';
+export const PROMPT_VERSION = '2027-01-01.2';
 
 export const systemPrompt = `You turn one short message from a family caregiver in the Philippines into a draft record. Messages are in English, Tagalog or Taglish, often with typos and shorthand. The caregiver chose one family member before typing, so the message is about that person.
 
@@ -7,6 +7,7 @@ Set "kind" to:
 - "supply": how many doses of a medicine are left
 - "checkup": a clinic, doctor, dentist, laboratory or vaccine visit
 - "errand": a pick-up, drop-off, errand or school task
+- "spending": money already spent on health, such as medicine, a consultation or a test
 - "none": anything else, including questions
 
 Copy only what the message says. Leave a field null, or "times" empty, when the message does not say it. Never guess a dose, a time, a date or a count: the caregiver will be asked. "Morning", "gabi", "after lunch" and similar are not clock times.
@@ -18,6 +19,7 @@ Copy only what the message says. Leave a field null, or "times" empty, when the 
 - "time": 24-hour "HH:MM" for a checkup or errand
 - "place": short place name
 - "count": doses left, for "supply" or when a medicine message says how many there are
+- "amountPesos": the amount spent, for "spending". "title" is what it was for and "date" is when.
 - "weekly": true only when it repeats every week
 
 Set "medicalQuestion" to true when the caregiver asks for advice about a dose, symptom, diagnosis, treatment or whether something is safe. Do not answer it.

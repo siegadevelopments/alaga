@@ -6,7 +6,7 @@ import { EFFORT, FALLBACK_BETA, MODEL, TIMEOUT_MS } from './config.ts';
 import { systemPrompt } from './prompt.ts';
 
 export const readingSchema = z.object({
-  kind: z.enum(['medicine', 'supply', 'checkup', 'errand', 'none']),
+  kind: z.enum(['medicine', 'supply', 'checkup', 'errand', 'spending', 'none']),
   emergency: z.boolean(),
   medicalQuestion: z.boolean(),
   aboutSomeoneElse: z.boolean(),
@@ -17,6 +17,7 @@ export const readingSchema = z.object({
   time: z.string().nullable(),
   place: z.string().nullable(),
   count: z.number().int().nullable(),
+  amountPesos: z.number().nullable(),
   weekly: z.boolean(),
 });
 export type Reading = z.infer<typeof readingSchema>;

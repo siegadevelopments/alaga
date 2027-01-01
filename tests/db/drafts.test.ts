@@ -5,7 +5,7 @@ import { admin, caregiver, member } from './helpers';
 
 const reading: Reading = {
   kind: 'errand', emergency: false, medicalQuestion: false, aboutSomeoneElse: false, title: 'Sundo', dose: null,
-  times: [], date: '2027-01-08', time: '15:00', place: null, count: null, weekly: false,
+  times: [], date: '2027-01-08', time: '15:00', place: null, count: null, amountPesos: null, weekly: false,
 };
 const answering = (over: Partial<Reading> = {}) => vi.fn(async () => ({ reading: { ...reading, ...over } }));
 

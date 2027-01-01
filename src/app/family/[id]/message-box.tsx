@@ -7,6 +7,7 @@ import type { DraftResult } from '@/lib/ai/draft';
 import { looksLikeEmergency } from '@/lib/ai/emergency';
 import type { Reading } from '@/lib/ai/read';
 import { messages } from '@/lib/messages';
+import { addSpending } from '@/lib/money/actions';
 import { addCheckup, addErrand, addMedicine, updateSupply, type FormState } from '@/lib/records/actions';
 import { CheckupFields, ErrandFields, MedicineFields, type Values } from './record-forms';
 
@@ -45,6 +46,11 @@ function DraftCard({ reading, profileId, today, medicines, onClose }: { reading:
       onClose(true);
       return {};
     }
+    if (reading.kind === 'spending') {
+      const spent = await addSpending(state, form);
+      if (!spent.error) onClose(true);
+      return spent;
+    }
     const add = { medicine: addMedicine, checkup: addCheckup, errand: addErrand }[reading.kind as 'medicine' | 'checkup' | 'errand'];
     const result = await add(profileId, state, form);
     if (!result.error) onClose(true);
@@ -61,6 +67,18 @@ function DraftCard({ reading, profileId, today, medicines, onClose }: { reading:
       {reading.kind === 'medicine' && <MedicineFields prefix="draft" values={values} ask={ask} today={today} />}
       {reading.kind === 'checkup' && <CheckupFields prefix="draft" values={values} ask={ask} />}
       {reading.kind === 'errand' && <ErrandFields prefix="draft" values={values} ask={ask} />}
+      {reading.kind === 'spending' && (
+        <>
+          <input type="hidden" name="profileId" value={profileId} />
+          <label htmlFor="draft-amount">{messages.money.amount}</label>
+          {reading.amountPesos === null && <p className="notice">{t.missing.amount}</p>}
+          <input id="draft-amount" name="amount" inputMode="decimal" defaultValue={reading.amountPesos ?? undefined} required />
+          <label htmlFor="draft-spent">{messages.money.date}</label>
+          <input id="draft-spent" name="date" type="date" defaultValue={reading.date ?? today} required />
+          <label htmlFor="draft-note">{messages.money.note}</label>
+          <input id="draft-note" name="note" maxLength={80} defaultValue={reading.title ?? ''} />
+        </>
+      )}
       {noMedicine && <p>{t.noMedicine}</p>}
       {reading.kind === 'supply' && !noMedicine && (
         <>

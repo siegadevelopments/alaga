@@ -5,7 +5,7 @@ import { admin, anonymous, caregiver, medicine, signedInUser, year, type Caregiv
 // Every table that holds caregiver data. A new table must be added here.
 const tables = [
   'accounts', 'profiles', 'consent_records', 'consent_links',
-  'medicines', 'checkups', 'health_marks', 'errands', 'errand_marks', 'push_subscriptions',
+  'medicines', 'checkups', 'health_marks', 'errands', 'errand_marks', 'push_subscriptions', 'spending', 'food_restrictions',
 ] as const;
 
 let a: Caregiver;
@@ -26,12 +26,14 @@ beforeAll(async () => {
   const errand = await must(a.client.from('errands').insert({ profile_id: a.selfId, title: 'Sample', starts_at: '2027-01-02T07:00:00Z' }).select('id').single());
   await must(a.client.from('errand_marks').insert({ profile_id: a.selfId, errand_id: errand.id, occurs_at: '2027-01-02T07:00:00Z' }));
   const parent = await must(a.client.from('profiles').insert({ owner_id: a.userId, relation: 'parent', nickname: 'Nanay', birth_year: year - 60 }).select('id').single());
+  await must(a.client.from('spending').insert({ profile_id: a.selfId, amount_centavos: 100, spent_on: '2027-01-01' }));
+  await must(a.client.from('food_restrictions').insert({ profile_id: a.selfId, allergies: 'sample' }));
   await must(a.client.rpc('save_push_subscription', { new_endpoint: `https://fcm.googleapis.com/${crypto.randomUUID()}`, new_p256dh: 'k', new_auth: 'a' }));
   await must(a.client.rpc('create_consent_link', { target: parent.id, hash: crypto.randomUUID() }));
 });
 
 describe.each(tables)('%s', (table) => {
-  const key = table === 'accounts' ? 'user_id' : 'id';
+  const key = table === 'accounts' ? 'user_id' : table === 'food_restrictions' ? 'profile_id' : 'id';
 
   test('the owner sees rows and another caregiver sees none of them', async () => {
     const own = await a.client.from(table).select(key);
