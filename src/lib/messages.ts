@@ -65,6 +65,16 @@ export const messages = {
     undo: 'Undo',
     helper: 'Alaga is a helper, not the only safeguard. Keep your usual routine for medicines and pick-ups.',
   },
+  reminders: {
+    title: 'Reminders on this phone',
+    turnOn: 'Turn on reminders',
+    turnOff: 'Turn off reminders',
+    on: 'Reminders are on for this phone.',
+    denied: 'Notifications are blocked, so reminders show only inside Alaga. You can allow them in your browser settings.',
+    unsupported: 'This browser cannot show notifications, so reminders show only inside Alaga.',
+    iphone: 'On iPhone, tap Share, then "Add to Home Screen", and open Alaga from there to turn on reminders.',
+    failed: "Reminders couldn't be turned on. You can still check Today.",
+  },
   records: {
     medicines: 'Medicines',
     checkups: 'Check-ups',

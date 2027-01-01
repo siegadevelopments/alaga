@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { ItemRow } from '@/components/item-row';
 import { Nav } from '@/components/nav';
+import { ReminderSetup } from '@/components/reminder-setup';
 import { formatDay, manilaDate } from '@/lib/dates';
 import { requireCaregiver } from '@/lib/db/server';
 import { messages } from '@/lib/messages';
@@ -74,6 +75,7 @@ export default async function TodayPage() {
           {t.emptyFamily} <Link href="/family">{t.addFamily}</Link>
         </p>
       )}
+      {process.env.VAPID_PUBLIC_KEY && <ReminderSetup publicKey={process.env.VAPID_PUBLIC_KEY} />}
       <p className="muted">{t.helper}</p>
       <Nav current="today" />
     </main>
