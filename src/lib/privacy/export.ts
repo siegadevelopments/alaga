@@ -17,7 +17,7 @@ const PAGE = 1000;
 
 // Takes the caregiver's own client, so row-level security limits it to their members.
 export async function exportProfile(db: SupabaseClient, profileId: string) {
-  const profile = await db.from('profiles').select('id, nickname, relation, birth_year, created_at').eq('id', profileId).maybeSingle();
+  const profile = await db.from('profiles').select('id, nickname, relation, birth_year, needs_guardian, created_at').eq('id', profileId).maybeSingle();
   if (profile.error) throw new Error('export_failed');
   if (!profile.data) return null;
   const records: Record<string, unknown[]> = {};

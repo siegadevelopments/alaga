@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { messages } from '@/lib/messages';
-import { removeSubscription, saveSubscription } from '@/lib/reminders/actions';
+import { hasSubscription, removeSubscription, saveSubscription } from '@/lib/reminders/actions';
 
 const t = messages.reminders;
 type State = 'checking' | 'off' | 'on' | 'denied' | 'unsupported' | 'iphone' | 'failed';
@@ -17,13 +17,15 @@ async function currentState(): Promise<State> {
   }
   if (Notification.permission === 'denied') return 'denied';
   const registration = await navigator.serviceWorker.getRegistration('/sw.js');
-  return (await registration?.pushManager.getSubscription()) ? 'on' : 'off';
+  const subscription = await registration?.pushManager.getSubscription();
+  return subscription && (await hasSubscription(subscription.endpoint)) ? 'on' : 'off';
 }
 
 export function ReminderSetup({ publicKey }: { publicKey: string }) {
   const [state, setState] = useState<State>('checking');
   useEffect(() => {
-    currentState().then(setState, () => setState('unsupported'));
+    // If the server cannot be asked, offer to turn reminders on rather than claim they are.
+    currentState().then(setState, () => setState('off'));
   }, []);
 
   async function turnOn() {
@@ -33,7 +35,9 @@ export function ReminderSetup({ publicKey }: { publicKey: string }) {
       await navigator.serviceWorker.register('/sw.js');
       const registration = await navigator.serviceWorker.ready;
       const subscription = await registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyBytes(publicKey) });
-      setState((await saveSubscription(subscription.toJSON())) ? 'on' : 'failed');
+      const saved = await saveSubscription(subscription.toJSON()).catch(() => false);
+      if (!saved) await subscription.unsubscribe();
+      setState(saved ? 'on' : 'failed');
     } catch {
       setState('failed');
     }

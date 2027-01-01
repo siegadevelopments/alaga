@@ -1,6 +1,7 @@
 'use client';
 
 import { useActionState } from 'react';
+import { keepFields } from '@/components/keep-fields';
 import { SubmitButton } from '@/components/submit-button';
 import { messages } from '@/lib/messages';
 import { addCheckup, addErrand, addMedicine, type FormState } from '@/lib/records/actions';
@@ -18,14 +19,14 @@ type FieldsProps = { prefix: string; values?: Values; ask?: Questions };
 
 // The form is rebuilt after each save, which clears it and closes the panel.
 function Panel({ title, action, children }: { title: string; action: Action; children: React.ReactNode }) {
-  const [state, submit] = useActionState(action, {});
+  const [state, submit, saving] = useActionState(action, {});
   return (
     <details className="card" key={state.saved ?? 0}>
       <summary>{title}</summary>
-      <form action={submit}>
+      <form action={submit} onSubmit={keepFields(submit)}>
         {state.error && <p role="alert" className="notice">{state.error}</p>}
         {children}
-        <SubmitButton>{t.save}</SubmitButton>
+        <SubmitButton busy={saving}>{t.save}</SubmitButton>
       </form>
     </details>
   );

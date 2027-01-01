@@ -26,3 +26,20 @@ export async function confirmGuardian(profileId: string, form: FormData) {
   if (done.error) throw new Error('guardian_confirmation_failed');
   revalidatePath(`/family/${profileId}`);
 }
+
+// For an adult child who cannot decide for themselves. The database refuses if they have already said no.
+export async function confirmAdultGuardian(profileId: string, form: FormData) {
+  const { db } = await requireCaregiver();
+  if (form.get('agree') !== 'on') return;
+  const done = await db.rpc('confirm_adult_guardian', { target: idSchema.parse(profileId), version: NOTICE_VERSION });
+  if (done.error) throw new Error('guardian_confirmation_failed');
+  revalidatePath(`/family/${profileId}`);
+}
+
+// They can decide after all: records lock until they answer for themselves.
+export async function endGuardianDecision(profileId: string) {
+  const { db } = await requireCaregiver();
+  const done = await db.from('profiles').update({ needs_guardian: false }).eq('id', idSchema.parse(profileId));
+  if (done.error) throw new Error('guardian_change_failed');
+  revalidatePath(`/family/${profileId}`);
+}

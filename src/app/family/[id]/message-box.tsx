@@ -1,6 +1,7 @@
 'use client';
 
 import { useActionState, useState } from 'react';
+import { keepFields } from '@/components/keep-fields';
 import { SubmitButton } from '@/components/submit-button';
 import { draftMessage } from '@/lib/ai/actions';
 import type { DraftResult } from '@/lib/ai/draft';
@@ -56,11 +57,11 @@ function DraftCard({ reading, profileId, today, medicines, onClose }: { reading:
     if (!result.error) onClose(true);
     return result;
   };
-  const [state, action] = useActionState(save, {});
+  const [state, action, saving] = useActionState(save, {});
   const noMedicine = reading.kind === 'supply' && medicines.length === 0;
 
   return (
-    <form action={action} className="card card-soft" aria-label={t.understood}>
+    <form action={action} onSubmit={keepFields(action)} className="card card-soft" aria-label={t.understood}>
       <h2>{t.understood}</h2>
       <p className="muted">{t.check}</p>
       {state.error && <p role="alert" className="notice">{state.error}</p>}
@@ -94,7 +95,7 @@ function DraftCard({ reading, profileId, today, medicines, onClose }: { reading:
       )}
       <div className="row">
         {/* The browser blocks Save while a required field is empty. */}
-        {!noMedicine && <SubmitButton>{messages.records.save}</SubmitButton>}
+        {!noMedicine && <SubmitButton busy={saving}>{messages.records.save}</SubmitButton>}
         <button type="button" className="button-secondary" onClick={() => onClose(false)}>{t.discard}</button>
       </div>
     </form>

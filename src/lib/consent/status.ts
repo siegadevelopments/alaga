@@ -20,10 +20,11 @@ export function consentState(input: {
   return { state: 'none' };
 }
 
-export type ConsentKind = 'self' | 'adult' | 'guardian';
+export type ConsentKind = 'self' | 'adult' | 'guardian' | 'adult_guardian';
 
 // Mirrors the database rule, which is the one that is enforced.
-export function consentKind(relation: string, birthYear: number, manilaYear: number): ConsentKind {
+export function consentKind(relation: string, birthYear: number, manilaYear: number, needsGuardian = false): ConsentKind {
   if (relation === 'self') return 'self';
-  return manilaYear - birthYear >= 18 ? 'adult' : 'guardian';
+  if (manilaYear - birthYear < 18) return 'guardian';
+  return relation === 'child' && needsGuardian ? 'adult_guardian' : 'adult';
 }

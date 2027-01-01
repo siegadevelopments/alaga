@@ -28,7 +28,7 @@ export const messages = {
       'It is used to remind you and to keep your family organized. It is not medical advice.',
       'When you type a message, its text and the date are processed by an AI provider outside the Philippines, which keeps them for 30 days.',
       'Your information is kept until you delete it. Proof that consent was given is kept longer, without names or health details.',
-      'Another adult decides for themselves what is saved about their health.',
+      'Another adult decides for themselves what is saved about their health. Only if your grown child cannot decide may you, as their legal guardian, decide for them.',
     ],
     name: 'What should we call you?',
     birthYear: 'The year you were born',
@@ -49,6 +49,7 @@ export const messages = {
   today: {
     forYou: 'For you',
     nothing: 'Nothing here for today.',
+    lapsed: (name: string) => `Health records and reminders for ${name} are off until there is consent.`,
     emptyFamily: 'Add the people you look after, then what you want to be reminded about.',
     addFamily: 'Add your family',
     ownCheckup: "How about you? Your check-up isn't scheduled yet.",
@@ -207,6 +208,11 @@ export const messages = {
     guardianAsk: (name: string) => `Are you ${name}'s parent or legal guardian?`,
     guardianConfirm: 'I am their parent or guardian, and I agree to Alaga saving their health records.',
     guardianSave: 'Confirm',
+    cannotDecide: (name: string) => `${name} can't decide this for themselves`,
+    adultGuardianAsk: (name: string) => `Do you decide for ${name}?`,
+    adultGuardianConfirm: 'They are an adult who cannot decide this for themselves. I am their legal guardian or authorized representative, and I agree to Alaga saving their health records.',
+    adultGuardianAgain: (name: string) => `Records for ${name} are off until you confirm again.`,
+    canDecide: (name: string) => `${name} can decide for themselves`,
     pageTitle: 'Your consent',
     asking: (who: string) => `${who} would like to use Alaga to help look after your health.`,
     points: [

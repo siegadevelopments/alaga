@@ -57,4 +57,42 @@ describe('runReminders', () => {
     const log = await admin.from('reminder_log').select('status').eq('owner_id', who.userId);
     expect(log.data).toEqual([{ status: 'failed' }]);
   });
+
+  test('only reminders about to be sent are claimed, so a cut-off run loses no others', async () => {
+    const people = [await caregiver(), await caregiver()];
+    const endpoints: string[] = [];
+    for (const who of people) {
+      endpoints.push(await subscribe(who));
+      await who.client.from('medicines').insert(medicine(who.selfId));
+    }
+    let claimedAtFirstSend: number | undefined;
+    await runReminders(admin, due, async (s) => {
+      if (claimedAtFirstSend === undefined && endpoints.includes(s.endpoint)) {
+        const log = await admin.from('reminder_log').select('key').in('owner_id', people.map((p) => p.userId));
+        claimedAtFirstSend = log.data!.length;
+      }
+      return 'sent';
+    }, { parallel: 1 });
+    expect(claimedAtFirstSend).toBe(1);
+  });
+
+  test('one slow phone does not hold back the others', async () => {
+    const endpoints: string[] = [];
+    for (let i = 0; i < 3; i++) {
+      const who = await caregiver();
+      endpoints.push(await subscribe(who));
+      await who.client.from('medicines').insert(medicine(who.selfId));
+    }
+    const waiting = new Set(endpoints.slice(1));
+    let release = () => {};
+    const others = new Promise<void>((done) => { release = done; });
+    await runReminders(admin, due, async (s) => {
+      // The first phone answers only after the other two have been sent to.
+      if (s.endpoint === endpoints[0]) await others;
+      waiting.delete(s.endpoint);
+      if (waiting.size === 0) release();
+      return 'sent';
+    }, { parallel: 2 });
+    expect(waiting.size).toBe(0);
+  });
 });

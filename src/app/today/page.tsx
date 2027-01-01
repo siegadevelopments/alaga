@@ -12,7 +12,7 @@ const t = messages.today;
 
 export default async function TodayPage() {
   const { db } = await requireCaregiver();
-  const profiles = await db.from('profiles').select('id, nickname, relation').order('created_at');
+  const profiles = await db.from('profiles').select('id, nickname, relation, birth_year').order('created_at');
   if (profiles.error) throw new Error('profiles_lookup_failed');
   const consented = await Promise.all(
     profiles.data.map(async (p) => {
@@ -49,7 +49,9 @@ export default async function TodayPage() {
         const mine = items.filter((i) => i.profileId === p.id);
         const supplies = low.filter((x) => x.medicine.profile_id === p.id);
         const own = p.relation === 'self';
-        if (!own && mine.length === 0 && supplies.length === 0) return null;
+        // Turning 18 ends the earlier consent. Say so, rather than let reminders stop unnoticed.
+        const lapsed = p.relation === 'child' && !p.active && Number(today.slice(0, 4)) - p.birth_year >= 18;
+        if (!own && !lapsed && mine.length === 0 && supplies.length === 0) return null;
         return (
           <section key={p.id} aria-label={own ? t.forYou : p.nickname}>
             <h2>{own ? t.forYou : p.nickname}</h2>
@@ -61,6 +63,11 @@ export default async function TodayPage() {
             {own && needsCheckup && (
               <p className="card card-soft">
                 {t.ownCheckup} <Link href={`/family/${p.id}`}>{t.ownCheckupAdd}</Link>
+              </p>
+            )}
+            {lapsed && (
+              <p className="notice">
+                <Link href={`/family/${p.id}`}>{t.lapsed(p.nickname)}</Link>
               </p>
             )}
             {mine.length === 0 && <p className="muted">{t.nothing}</p>}

@@ -42,7 +42,12 @@ export const allergyList = (text: string) =>
 
 // A second check on the model: drop any meal that names a listed allergen. It cannot catch hidden ingredients.
 export function withoutAllergens(meals: Meal[], allergies: string[]): Meal[] {
-  const stems = allergies.map((a) => a.replace(/(es|s)$/, ''));
+  // Match both numbers: "anchovies" must also find "anchovy".
+  const stems = allergies.flatMap((a) => {
+    if (a.length > 4 && a.endsWith('ies')) return [`${a.slice(0, -3)}y`, a.slice(0, -1)];
+    if (a.length > 3 && a.endsWith('y')) return [a, `${a.slice(0, -1)}ies`];
+    return [a.replace(/(es|s)$/, '')];
+  });
   return meals.filter((meal) => {
     const text = [meal.name, ...meal.ingredients, meal.steps].join(' ').toLowerCase();
     return !stems.some((stem) => text.includes(stem));

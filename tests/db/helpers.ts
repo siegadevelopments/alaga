@@ -55,6 +55,8 @@ export const medicine = (profileId: string) => ({
   name: 'Sample medicine',
   times: ['08:00'],
   start_date: '2027-01-01',
+  // The reminder tests use a fixed clock, so creation must not follow the real one.
+  created_at: '2027-01-01T00:00:00Z',
 });
 
 export async function grantByLink(who: Caregiver, profileId: string) {

@@ -6,7 +6,6 @@ export type SendResult = 'sent' | 'gone' | 'failed';
 export type Send = (subscription: Subscription) => Promise<SendResult>;
 
 const PAGE = 1000;
-const CLAIM_CHUNK = 500;
 const PARALLEL = 50;
 
 type Query<T> = { range: (from: number, to: number) => PromiseLike<{ data: unknown; error: unknown }> } & { readonly __row?: T };
@@ -26,7 +25,7 @@ const chunks = <T>(list: T[], size: number) =>
   Array.from({ length: Math.ceil(list.length / size) }, (_, i) => list.slice(i * size, (i + 1) * size));
 
 // Takes a service-role client, so every row is tied back to its owner through the profile.
-export async function runReminders(db: SupabaseClient, now: Date, send: Send) {
+export async function runReminders(db: SupabaseClient, now: Date, send: Send, { parallel = PARALLEL } = {}) {
   const yesterday = new Date(now.getTime() - 86_400_000).toISOString();
   const [subscriptions, profiles, medicines, checkups, errands, healthMarks, errandMarks] = await Promise.all([
     all<Subscription>(() => db.from('push_subscriptions').select('id, owner_id, endpoint, p256dh, auth').order('id')),
@@ -60,43 +59,47 @@ export async function runReminders(db: SupabaseClient, now: Date, send: Send) {
     // Without a subscription nothing is claimed; the item still shows in Today.
     .filter((c) => subscriptionsByOwner.has(c.owner_id));
 
-  // Inserting claims the reminder. A row that already exists is not returned, so it is not sent again.
-  const claimed: { owner_id: string; key: string }[] = [];
-  for (const chunk of chunks(claims, CLAIM_CHUNK)) {
-    const result = await db.from('reminder_log')
-      .upsert(chunk, { onConflict: 'owner_id,key', ignoreDuplicates: true })
-      .select('owner_id, key');
-    if (result.error) throw new Error('reminder_claim_failed');
-    claimed.push(...result.data);
-  }
-
   // Notifications carry no details, so one per caregiver covers everything due now.
-  const byOwner = [...Map.groupBy(claimed, (c) => c.owner_id)];
+  const queue = [...Map.groupBy(claims, (c) => c.owner_id)];
   const results = { sent: 0, failed: 0, removed: 0 };
   const dead: string[] = [];
-  const outcomes: { owner_id: string; key: string; status: 'sent' | 'failed' }[] = [];
+  let errors = 0;
 
-  for (const chunk of chunks(byOwner, PARALLEL)) {
-    await Promise.all(chunk.map(async ([owner, items]) => {
-      const sends = await Promise.all((subscriptionsByOwner.get(owner) ?? []).map(async (s) => {
-        const result = await send(s).catch((): SendResult => 'failed');
-        if (result === 'gone') dead.push(s.id);
-        return result;
-      }));
-      const status = sends.includes('sent') ? 'sent' : 'failed';
-      results[status] += items.length;
-      outcomes.push(...items.map((item) => ({ ...item, status: status as 'sent' | 'failed' })));
+  // Claim, send and record one caregiver at a time: a run that is cut off loses only what is in flight.
+  async function deliver(owner: string, items: typeof claims) {
+    // Inserting claims the reminder. A row that already exists is not returned, so it is not sent again.
+    const claim = await db.from('reminder_log')
+      .upsert(items, { onConflict: 'owner_id,key', ignoreDuplicates: true })
+      .select('owner_id, key');
+    if (claim.error) return void errors++;
+    if (claim.data.length === 0) return;
+    const sends = await Promise.all((subscriptionsByOwner.get(owner) ?? []).map(async (s) => {
+      const result = await send(s).catch((): SendResult => 'failed');
+      if (result === 'gone') dead.push(s.id);
+      return result;
     }));
+    const status = sends.includes('sent') ? 'sent' : 'failed';
+    results[status] += claim.data.length;
+    const saved = await db.from('reminder_log')
+      .upsert(claim.data.map((item) => ({ ...item, status })), { onConflict: 'owner_id,key' });
+    if (saved.error) errors++;
   }
 
-  for (const chunk of chunks(outcomes, CLAIM_CHUNK)) {
-    const saved = await db.from('reminder_log').upsert(chunk, { onConflict: 'owner_id,key' });
-    if (saved.error) throw new Error('reminder_status_failed');
-  }
+  // Each worker takes the next caregiver as soon as it is free, so one slow phone holds up only itself.
+  let next = 0;
+  await Promise.all(Array.from({ length: parallel }, async () => {
+    while (next < queue.length) {
+      const [owner, items] = queue[next++]!;
+      await deliver(owner, items).catch(() => { errors++; });
+    }
+  }));
+
   for (const chunk of chunks(dead, 100)) {
     const removed = await db.from('push_subscriptions').delete().in('id', chunk);
     if (removed.error) throw new Error('subscription_cleanup_failed');
     results.removed += chunk.length;
   }
+  // One caregiver's failure does not stop the others, but the run still reports it.
+  if (errors) throw new Error('reminder_delivery_failed');
   return results;
 }

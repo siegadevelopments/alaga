@@ -1,6 +1,7 @@
 'use client';
 
 import { useActionState } from 'react';
+import { keepFields } from '@/components/keep-fields';
 import { SubmitButton } from '@/components/submit-button';
 import { relations } from '@/lib/family/schema';
 import { messages } from '@/lib/messages';
@@ -9,9 +10,9 @@ import { addMember } from './actions';
 const t = messages.family;
 
 export function AddMemberForm() {
-  const [error, action] = useActionState(addMember, null);
+  const [error, action, adding] = useActionState(addMember, null);
   return (
-    <form action={action} className="card">
+    <form action={action} onSubmit={keepFields(action)} className="card">
       <h2>{t.add}</h2>
       {error && <p role="alert" className="notice">{error}</p>}
       <label htmlFor="nickname">{t.nickname}</label>
@@ -22,7 +23,7 @@ export function AddMemberForm() {
       </select>
       <label htmlFor="birthYear">{t.birthYear}</label>
       <input id="birthYear" name="birthYear" type="number" inputMode="numeric" min={1900} max={2200} required />
-      <SubmitButton>{t.save}</SubmitButton>
+      <SubmitButton busy={adding}>{t.save}</SubmitButton>
     </form>
   );
 }

@@ -84,6 +84,7 @@ That figure is not verified against the full report, and no caregiver has been i
 
 - R11. Before saving an adult family member's health details, the app records that person's consent to a plain-language notice.
 - R12. Before saving a child's health details, the caregiver confirms they are the parent or guardian and consents.
+- R19. For an adult child who cannot decide for themselves, their legal guardian or authorized representative may consent for them. It never overrides the adult child's own refusal, and consent given while they were a minor ends at 18. Added by the owner on 2027-01-01; a lawyer must confirm the wording and what proof of authority is needed.
 - R13. The caregiver can view, export and permanently delete any profile and its records, except a minimal proof of consent.
 - R14. Before first use, the app says what data it collects, why, how long it is kept and that an outside AI service processes it.
 

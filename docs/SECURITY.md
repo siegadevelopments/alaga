@@ -28,7 +28,7 @@ Data is otherwise kept until the caregiver deletes it. Do not collect anything e
 
 ## Consent
 
-- The database rejects health records without active consent (KTD6). Caregivers cannot write adult consent.
+- The database rejects health records without active consent (KTD6). Caregivers cannot write adult consent, with one exception: a guardian may declare that their adult child cannot decide for themselves (R19). It is refused after the adult child's own no, and consent from their childhood ends at 18.
 - A link does not prove who agreed. Do not describe it as verification. It is accepted for a small pilot with people the owner knows, subject to legal advice.
 - Links: random token of at least 128 bits, stored only as a hash, single use, 7 days.
 - The consent page is not indexed and sends no referrer.

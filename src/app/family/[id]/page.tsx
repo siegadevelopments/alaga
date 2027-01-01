@@ -16,21 +16,27 @@ export default async function MemberPage({ params }: { params: Promise<{ id: str
   const { id } = await params;
   const { db } = await requireCaregiver();
   if (!idSchema.safeParse(id).success) notFound();
-  const profile = await db.from('profiles').select('id, nickname, relation, birth_year').eq('id', id).maybeSingle();
+  const profile = await db.from('profiles').select('id, nickname, relation, birth_year, needs_guardian').eq('id', id).maybeSingle();
   if (profile.error) throw new Error('profile_lookup_failed');
   if (!profile.data) notFound();
 
   const consent = await readConsent(db, id);
   const now = new Date();
   const today = manilaDate(now);
-  const kind = consentKind(profile.data.relation, profile.data.birth_year, Number(today.slice(0, 4)));
+  const kind = consentKind(profile.data.relation, profile.data.birth_year, Number(today.slice(0, 4)), profile.data.needs_guardian);
   const records = await readRecords(db, id);
   const t = messages.records;
 
   return (
     <main>
       <h1>{profile.data.nickname}</h1>
-      <ConsentCard profileId={id} nickname={profile.data.nickname} kind={kind} consent={consent} />
+      <ConsentCard
+        profileId={id}
+        nickname={profile.data.nickname}
+        adultChild={profile.data.relation === 'child' && kind !== 'guardian'}
+        kind={kind}
+        consent={consent}
+      />
       <MessageBox
         profileId={id}
         nickname={profile.data.nickname}
