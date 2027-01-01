@@ -12,7 +12,7 @@
     "test:db": "vitest run tests/db",
     "test:e2e": "playwright test",
     "test:load": "vitest run tests/load",
-    "eval:ai": "node tests/ai-eval/run.ts"
+    "eval:ai": "node --conditions=react-server tests/ai-eval/run.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "1.25.0",

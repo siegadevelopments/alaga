@@ -2,11 +2,19 @@ import { execFileSync } from 'node:child_process';
 import { beforeAll, describe, expect, test } from 'vitest';
 import { admin, anonymous, caregiver, medicine, signedInUser, year, type Caregiver } from './helpers';
 
-// Every table that holds caregiver data. A new table must be added here.
+// Every table that holds caregiver data. A new table must be added here, or to the lists below.
 const tables = [
   'accounts', 'profiles', 'consent_records', 'consent_links',
   'medicines', 'checkups', 'health_marks', 'errands', 'errand_marks', 'push_subscriptions', 'spending', 'food_restrictions',
 ] as const;
+
+// Closed to caregivers altogether, and tested on their own below.
+const serverOnly = ['reminder_log', 'ai_usage'];
+// Has its own isolation test in signin.test.ts.
+const testedElsewhere = ['usernames'];
+
+const sql = (query: string) =>
+  execFileSync('docker', ['exec', 'supabase_db_wellness-app', 'psql', '-U', 'postgres', '-d', 'postgres', '-tAc', query], { encoding: 'utf8' }).trim();
 
 let a: Caregiver;
 let b: Caregiver;
@@ -81,6 +89,18 @@ test('no caregiver can read or write the reminder log', async () => {
   expect((await a.client.from('reminder_log').insert({ owner_id: a.userId, key: 'x' })).error?.code).toBe('42501');
 });
 
+test('no caregiver can read, reset or add to the AI usage count', async () => {
+  expect((await a.client.from('ai_usage').select('requests')).error?.code).toBe('42501');
+  expect((await a.client.from('ai_usage').update({ requests: 0 }).eq('owner_id', a.userId)).error?.code).toBe('42501');
+  expect((await a.client.from('ai_usage').delete().eq('owner_id', a.userId)).error?.code).toBe('42501');
+  expect((await a.client.from('ai_usage').insert({ owner_id: a.userId, day: '2027-01-01' })).error?.code).toBe('42501');
+});
+
+test('every table in the public schema has an isolation test', () => {
+  const found = sql("select relname from pg_class where relnamespace = 'public'::regnamespace and relkind = 'r'").split('\n');
+  expect(found.sort()).toEqual([...tables, ...serverOnly, ...testedElsewhere].sort());
+});
+
 test('a phone moves to whoever turned reminders on last', async () => {
   const endpoint = `https://fcm.googleapis.com/${crypto.randomUUID()}`;
   await a.client.rpc('save_push_subscription', { new_endpoint: endpoint, new_p256dh: 'k', new_auth: 'a' });
@@ -90,7 +110,5 @@ test('a phone moves to whoever turned reminders on last', async () => {
 });
 
 test('every table in the public schema has row-level security', () => {
-  const open = execFileSync('docker', ['exec', 'supabase_db_wellness-app', 'psql', '-U', 'postgres', '-d', 'postgres', '-tAc',
-    "select relname from pg_class where relnamespace = 'public'::regnamespace and relkind = 'r' and not relrowsecurity"], { encoding: 'utf8' });
-  expect(open.trim()).toBe('');
+  expect(sql("select relname from pg_class where relnamespace = 'public'::regnamespace and relkind = 'r' and not relrowsecurity")).toBe('');
 });

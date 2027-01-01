@@ -1,3 +1,4 @@
+import { activeProfiles } from '@/lib/consent/read';
 import 'server-only';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { cookies } from 'next/headers';
@@ -33,13 +34,7 @@ export async function readSetup(db: SupabaseClient): Promise<Step[] | null> {
   if ((await cookies()).get(GUIDE_COOKIE)?.value === 'off') return null;
   const profiles = await db.from('profiles').select('id, nickname, relation, birth_year, needs_guardian').order('created_at');
   if (profiles.error) throw new Error('profiles_lookup_failed');
-  const members = await Promise.all(
-    profiles.data.map(async (p) => {
-      const consent = await db.rpc('has_active_consent', { target: p.id });
-      if (consent.error) throw new Error('consent_lookup_failed');
-      return { ...p, active: consent.data === true };
-    }),
-  );
+  const members = await activeProfiles(db, profiles.data);
   const [medicines, checkups, errands, pushes] = await Promise.all(
     ['medicines', 'checkups', 'errands', 'push_subscriptions'].map((table) => count(db, table)),
   );

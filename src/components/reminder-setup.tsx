@@ -5,7 +5,7 @@ import { messages } from '@/lib/messages';
 import { hasSubscription, removeSubscription, saveSubscription } from '@/lib/reminders/actions';
 
 const t = messages.reminders;
-type State = 'checking' | 'off' | 'on' | 'denied' | 'unsupported' | 'iphone' | 'failed';
+type State = 'checking' | 'off' | 'on' | 'denied' | 'unsupported' | 'iphone' | 'failed' | 'offFailed';
 
 const keyBytes = (base64: string) =>
   Uint8Array.from(atob(base64.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
@@ -31,7 +31,9 @@ export function ReminderSetup({ publicKey }: { publicKey: string }) {
   async function turnOn() {
     setState('checking');
     try {
-      if ((await Notification.requestPermission()) !== 'granted') return setState('denied');
+      const permission = await Notification.requestPermission();
+      // Closing the prompt without choosing is not a block: the button stays.
+      if (permission !== 'granted') return setState(permission === 'denied' ? 'denied' : 'off');
       await navigator.serviceWorker.register('/sw.js');
       const registration = await navigator.serviceWorker.ready;
       const subscription = await registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyBytes(publicKey) });
@@ -45,13 +47,17 @@ export function ReminderSetup({ publicKey }: { publicKey: string }) {
 
   async function turnOff() {
     setState('checking');
-    const registration = await navigator.serviceWorker.getRegistration('/sw.js');
-    const subscription = await registration?.pushManager.getSubscription();
-    if (subscription) {
-      if (!(await removeSubscription(subscription.endpoint))) return setState('failed');
-      await subscription.unsubscribe();
+    try {
+      const registration = await navigator.serviceWorker.getRegistration('/sw.js');
+      const subscription = await registration?.pushManager.getSubscription();
+      if (subscription) {
+        if (!(await removeSubscription(subscription.endpoint))) return setState('offFailed');
+        await subscription.unsubscribe();
+      }
+      setState('off');
+    } catch {
+      setState('offFailed');
     }
-    setState('off');
   }
 
   if (state === 'checking') return null;
@@ -64,7 +70,8 @@ export function ReminderSetup({ publicKey }: { publicKey: string }) {
       {state === 'iphone' && <p>{t.iphone}</p>}
       {state === 'failed' && <p role="alert" className="notice">{t.failed}</p>}
       {(state === 'off' || state === 'failed') && <button type="button" onClick={turnOn}>{t.turnOn}</button>}
-      {state === 'on' && <button type="button" className="button-secondary" onClick={turnOff}>{t.turnOff}</button>}
+      {state === 'offFailed' && <p role="alert" className="notice">{t.offFailed}</p>}
+      {(state === 'on' || state === 'offFailed') && <button type="button" className="button-secondary" onClick={turnOff}>{t.turnOff}</button>}
     </section>
   );
 }

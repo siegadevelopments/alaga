@@ -1,3 +1,4 @@
+import { activeProfiles } from '../consent/read';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { allergyList, withoutAllergens, type Meal, type suggestMeals } from './meals';
 
@@ -14,12 +15,7 @@ export async function mealsFor(db: SupabaseClient, ask: typeof suggestMeals): Pr
   if (budget === null || people === null) return { problem: 'setup' };
 
   // Only members with active consent contribute their restrictions.
-  const allowed = new Set<string>();
-  for (const { id } of profiles.data) {
-    const consent = await db.rpc('has_active_consent', { target: id });
-    if (consent.error) throw new Error('consent_lookup_failed');
-    if (consent.data === true) allowed.add(id);
-  }
+  const allowed = new Set((await activeProfiles(db, profiles.data)).filter((p) => p.active).map((p) => p.id));
   const rows = restrictions.data.filter((r) => allowed.has(r.profile_id));
   const allergies = [...new Set(rows.flatMap((r) => allergyList(r.allergies)))];
   const other = [...new Set(rows.map((r) => r.other).filter(Boolean))];

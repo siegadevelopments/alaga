@@ -153,6 +153,7 @@ export const messages = {
     unsupported: 'This browser cannot show notifications, so reminders show only inside Alaga.',
     iphone: 'On iPhone, tap Share, then "Add to Home Screen", and open Alaga from there to turn on reminders.',
     failed: "Reminders couldn't be turned on. You can still check Today.",
+    offFailed: "Reminders couldn't be turned off. Check your connection and try again.",
   },
   emergency: {
     title: 'This may be an emergency',
@@ -187,6 +188,8 @@ export const messages = {
     },
     whichMedicine: 'Which medicine is this?',
     noMedicine: 'Add the medicine first, then update its count.',
+    toForm: 'Go to the forms',
+    toConsent: 'Go to consent',
   },
   money: {
     title: 'Health spending',

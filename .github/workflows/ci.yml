@@ -1,0 +1,62 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Types, lint, unit tests and build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      - run: npm test
+      - run: npm run build
+
+  database:
+    name: Database, browser and load tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx supabase start
+      - run: npm run test:db
+      - run: npm run test:load
+      # Throwaway values for the local database on this runner. No repository secrets are used.
+      - name: Write .env.local
+        run: |
+          status=$(npx supabase status -o json)
+          keys=$(npx web-push generate-vapid-keys --json)
+          {
+            echo "NEXT_PUBLIC_SUPABASE_URL=$(jq -r .API_URL <<<"$status")"
+            echo "NEXT_PUBLIC_SUPABASE_ANON_KEY=$(jq -r .ANON_KEY <<<"$status")"
+            echo "SUPABASE_SERVICE_ROLE_KEY=$(jq -r .SERVICE_ROLE_KEY <<<"$status")"
+            echo "APP_URL=http://localhost:3100"
+            echo "CRON_SECRET=$(openssl rand -hex 32)"
+            echo "VAPID_PUBLIC_KEY=$(jq -r .publicKey <<<"$keys")"
+            echo "VAPID_PRIVATE_KEY=$(jq -r .privateKey <<<"$keys")"
+            echo "VAPID_SUBJECT=mailto:ci@example.test"
+          } > .env.local
+      - run: npx playwright install --with-deps chromium
+      # The browser tests use a stand-in for the AI. The paid eval:ai is never run here.
+      - run: npm run test:e2e

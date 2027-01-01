@@ -1,3 +1,4 @@
+import { activeProfiles } from '@/lib/consent/read';
 import { Nav } from '@/components/nav';
 import { requireCaregiver } from '@/lib/db/server';
 import { messages } from '@/lib/messages';
@@ -13,12 +14,7 @@ export default async function MealsPage() {
     db.from('food_restrictions').select('profile_id, allergies, other'),
   ]);
   if (account.error || profiles.error || restrictions.error) throw new Error('meals_lookup_failed');
-  const people = [];
-  for (const p of profiles.data) {
-    const consent = await db.rpc('has_active_consent', { target: p.id });
-    if (consent.error) throw new Error('consent_lookup_failed');
-    if (consent.data === true) people.push(p);
-  }
+  const people = (await activeProfiles(db, profiles.data)).filter((p) => p.active);
   return (
     <main>
       <h1>{t.title}</h1>

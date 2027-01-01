@@ -19,7 +19,7 @@ insert into auth.users (id, instance_id, aud, role, email)
 insert into public.accounts (user_id, display_name, notice_version) select user_id, 'Load', 'load' from load_ids;
 insert into public.profiles (id, owner_id, nickname, relation, birth_year) select profile_id, user_id, 'Load', 'self', 1990 from load_ids;
 insert into public.consent_records (profile_id, kind, outcome, notice_version) select profile_id, 'self', 'granted', 'load' from load_ids;
-insert into public.medicines (profile_id, name, times, start_date, created_at) select profile_id, 'Sample', '{08:00}', '2027-01-01', '2027-01-01T00:00:00Z' from load_ids;
+insert into public.medicines (profile_id, name, times, start_date, created_at, supply_count, supply_counted_at) select profile_id, 'Sample', '{08:00}', '2027-01-01', '2027-01-01T00:00:00Z', 1000, '2027-01-01T00:00:00Z' from load_ids;
 insert into public.push_subscriptions (owner_id, endpoint, p256dh, auth) select user_id, 'https://fcm.googleapis.com/load-' || n, 'k', 'a' from load_ids;
 `);
 }, 60_000);

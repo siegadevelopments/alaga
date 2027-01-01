@@ -1,4 +1,5 @@
 // Imports use relative paths so the evaluation script can run this file directly.
+import 'server-only';
 import Anthropic from '@anthropic-ai/sdk';
 import { betaZodOutputFormat } from '@anthropic-ai/sdk/helpers/beta/zod';
 import { z } from 'zod';

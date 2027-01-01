@@ -28,6 +28,14 @@ export type Item = {
 };
 
 export const REFILL_DAYS = 5;
+
+export const occurrenceKey = (id: string, at: number | string | Date) => `${id}@${new Date(at).getTime()}`;
+
+export const markedOccurrences = (healthMarks: Records['healthMarks'], errandMarks: Records['errandMarks']) =>
+  new Set([
+    ...healthMarks.map((m) => occurrenceKey((m.medicine_id ?? m.checkup_id)!, m.occurs_at)),
+    ...errandMarks.map((m) => occurrenceKey(m.errand_id, m.occurs_at)),
+  ]);
 const DAY = 86_400_000;
 const CHECKUP_MISSED_DAYS = 7;
 
@@ -52,26 +60,47 @@ export function errandOn(errand: Errand, date: string): Date | null {
 
 // One count is one dose. Scheduled doses since the count are assumed taken.
 export function daysLeft(medicine: Medicine, now: Date): number | null {
+  const left = dosesLeft(medicine, now);
+  return left === null ? null : Math.floor(left / medicine.times.length);
+}
+
+function dosesLeft(medicine: Medicine, now: Date): number | null {
   if (medicine.supply_count === null || medicine.supply_counted_at === null) return null;
   const since = new Date(medicine.supply_counted_at);
   let used = 0;
   for (let date = manilaDate(since); date <= manilaDate(now) && used < medicine.supply_count; date = shiftDate(date, 1)) {
     used += dosesOn(medicine, date).filter((dose) => dose > since && dose <= now).length;
   }
-  return Math.floor(Math.max(0, medicine.supply_count - used) / medicine.times.length);
+  return Math.max(0, medicine.supply_count - used);
+}
+
+// The days left, only when a refill is worth mentioning: it is running low and the course needs more.
+export function refillDays(medicine: Medicine, now: Date): number | null {
+  const days = daysLeft(medicine, now);
+  if (days === null || days > REFILL_DAYS) return null;
+  if (medicine.end_date === null) return days;
+  let spare = dosesLeft(medicine, now)!;
+  for (let date = manilaDate(now); date <= medicine.end_date; date = shiftDate(date, 1)) {
+    spare -= dosesOn(medicine, date).filter((dose) => dose > now).length;
+    if (spare < 0) return days;
+  }
+  return null;
+}
+
+// Ending yesterday removes today's doses and keeps the history. With no earlier day to keep, the medicine is removed.
+export function stopPlan(startDate: string, now: Date): { remove: true } | { remove: false; endDate: string } {
+  const yesterday = shiftDate(manilaDate(now), -1);
+  return yesterday < startDate ? { remove: true } : { remove: false, endDate: yesterday };
 }
 
 // Today's items, plus unmarked ones from yesterday (check-ups: the past week).
 export function buildToday(records: Records, now: Date): Item[] {
   const today = manilaDate(now);
   const yesterday = shiftDate(today, -1);
-  const marked = new Set([
-    ...records.healthMarks.map((m) => `${m.medicine_id ?? m.checkup_id}@${Date.parse(m.occurs_at)}`),
-    ...records.errandMarks.map((m) => `${m.errand_id}@${Date.parse(m.occurs_at)}`),
-  ]);
+  const marked = markedOccurrences(records.healthMarks, records.errandMarks);
   const items: Item[] = [];
   const push = (kind: Item['kind'], id: string, profileId: string, title: string, detail: string, at: Date) => {
-    const done = marked.has(`${id}@${at.getTime()}`);
+    const done = marked.has(occurrenceKey(id, at));
     const date = manilaDate(at);
     if (date !== today && done) return;
     items.push({ kind, id, profileId, title, detail, occursAt: at.toISOString(), date, done, missed: !done && at < now });

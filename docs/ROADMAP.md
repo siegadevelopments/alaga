@@ -23,9 +23,13 @@ Real data is entered through the app only. It never goes into code, tests or scr
 ### 3. Cybersecurity
 - [ ] CAPTCHA or per-visitor rate limit on sign-in
 - [ ] Same password rules and email confirmation on the hosted project
-- [ ] Fix the remaining code review items
+- [ ] Fix the remaining code review items (done on `fix/review-items` except #34; waiting for CI to run the database and browser tests)
+- [ ] #34: generate database types (needs the local database)
+- [ ] Decide the review items only the owner can: #4 notice wording, #5 retention start, #16 notice when reminders pause at 18, #25 records after declining
 - [ ] Run a security review of both pull requests
-- [ ] Dependency and secret scanning on GitHub, and tests on every pull request
+- [ ] Dependency and secret scanning on GitHub, and tests on every pull request (workflows written; not yet run)
+- [x] Owner: turn on secret scanning with push protection in GitHub settings
+- [ ] Owner: require the checks on `main` (after the first CI run)
 - [ ] Two-step sign-in, required for any admin
 - [ ] Plan for a data breach: who is told, and by when
 
@@ -52,6 +56,19 @@ Nothing here is decided. Pick one to explore.
 
 ## Log
 
+### Sat, 2 Jan 2027
+**Done** (on `fix/review-items`, not committed yet)
+- Fixed review items #12-15, #17, #20-24, #27-33, #35 and #36
+- Added CI tests, secret scanning, dependency checks, code scanning and Dependabot
+- Type check, lint, 82 unit tests and the build pass
+
+**Not checked yet**
+- Database, browser and load tests: Docker is not installed on the development machine
+- The new GitHub workflows have never run
+
+**Note**
+- Pull requests #1 and #2 were merged on 1 January
+
 ### Fri, 1 Jan 2027
 **Done**
 - First release built: pull request #1
@@ -64,5 +81,4 @@ Nothing here is decided. Pick one to explore.
 - 3D speed and battery use on a budget phone
 
 **Open**
-- Neither pull request is merged. Merge #1 first, then point #2 at `main`.
 - The app has no final name.
