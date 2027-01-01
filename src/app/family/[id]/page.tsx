@@ -5,7 +5,11 @@ import { consentKind } from '@/lib/consent/status';
 import { manilaDate } from '@/lib/dates';
 import { requireCaregiver } from '@/lib/db/server';
 import { idSchema } from '@/lib/family/schema';
+import { messages } from '@/lib/messages';
+import { readRecords } from '@/lib/records/read';
 import { ConsentCard } from './consent-card';
+import { CheckupForm, ErrandForm, MedicineForm } from './record-forms';
+import { CheckupList, ErrandList, MedicineList } from './record-lists';
 
 export default async function MemberPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -16,12 +20,29 @@ export default async function MemberPage({ params }: { params: Promise<{ id: str
   if (!profile.data) notFound();
 
   const consent = await readConsent(db, id);
-  const kind = consentKind(profile.data.relation, profile.data.birth_year, Number(manilaDate(new Date()).slice(0, 4)));
+  const now = new Date();
+  const today = manilaDate(now);
+  const kind = consentKind(profile.data.relation, profile.data.birth_year, Number(today.slice(0, 4)));
+  const records = await readRecords(db, id);
+  const t = messages.records;
 
   return (
     <main>
       <h1>{profile.data.nickname}</h1>
       <ConsentCard profileId={id} nickname={profile.data.nickname} kind={kind} consent={consent} />
+      {consent.state === 'active' && (
+        <>
+          <h2>{t.medicines}</h2>
+          <MedicineList medicines={records.medicines} now={now} />
+          <MedicineForm profileId={id} today={today} />
+          <h2>{t.checkups}</h2>
+          <CheckupList checkups={records.checkups} now={now} />
+          <CheckupForm profileId={id} />
+        </>
+      )}
+      <h2>{t.errands}</h2>
+      <ErrandList errands={records.errands} />
+      <ErrandForm profileId={id} />
       <Nav current="family" />
     </main>
   );

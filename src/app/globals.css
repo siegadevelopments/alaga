@@ -93,3 +93,5 @@ input[type='checkbox'] { width: 24px; min-height: 24px; flex: none; }
 form > button, form > .button { margin-top: 16px; }
 .list { list-style: none; padding: 0; }
 .list a { display: block; text-decoration: none; color: var(--text); }
+.done { color: var(--care); font-weight: 700; margin: 8px 0 0; }
+details > summary { min-height: 48px; display: flex; align-items: center; color: var(--primary); font-weight: 600; cursor: pointer; }
