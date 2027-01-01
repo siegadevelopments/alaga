@@ -1,4 +1,5 @@
 // Relative imports so the evaluation script can run this file directly.
+import 'server-only';
 import type Anthropic from '@anthropic-ai/sdk';
 import { betaZodOutputFormat } from '@anthropic-ai/sdk/helpers/beta/zod';
 import { z } from 'zod';
@@ -12,6 +13,9 @@ export type Meal = z.infer<typeof mealsSchema>['meals'][number];
 
 // No names or account details are sent.
 export type MealRequest = { dailyBudgetPesos: number; people: number; allergies: string[]; other: string[] };
+
+// Change this with the wording below, so a test result can be traced to it.
+export const MEAL_PROMPT_VERSION = '2027-01-01.1';
 
 export const mealPrompt = `You suggest three affordable home-cooked meals for a Filipino household, using ingredients easy to find in a Philippine market. Fit the food budget given for one day for the whole household. "estimatedPesos" is your rough cost of one meal for everyone. Keep "steps" to a few short sentences. List every ingredient, including sauces and seasonings.
 

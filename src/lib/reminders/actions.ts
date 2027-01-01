@@ -1,7 +1,7 @@
 'use server';
 
 import { requireCaregiver } from '@/lib/db/server';
-import { subscriptionSchema } from './subscription';
+import { endpointSchema, subscriptionSchema } from './subscription';
 
 export async function saveSubscription(value: unknown): Promise<boolean> {
   const { db } = await requireCaregiver();
@@ -15,14 +15,18 @@ export async function saveSubscription(value: unknown): Promise<boolean> {
 
 export async function removeSubscription(endpoint: string): Promise<boolean> {
   const { db } = await requireCaregiver();
-  const removed = await db.from('push_subscriptions').delete().eq('endpoint', String(endpoint));
+  const input = endpointSchema.safeParse(endpoint);
+  if (!input.success) return false;
+  const removed = await db.from('push_subscriptions').delete().eq('endpoint', input.data);
   return !removed.error;
 }
 
 // A phone's own subscription is not enough: reminders are sent only if the server holds it for this caregiver.
 export async function hasSubscription(endpoint: string): Promise<boolean> {
   const { db } = await requireCaregiver();
-  const found = await db.from('push_subscriptions').select('id').eq('endpoint', String(endpoint));
+  const input = endpointSchema.safeParse(endpoint);
+  if (!input.success) return false;
+  const found = await db.from('push_subscriptions').select('id').eq('endpoint', input.data);
   if (found.error) throw new Error('subscription_lookup_failed');
   return found.data.length > 0;
 }

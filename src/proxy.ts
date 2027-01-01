@@ -1,5 +1,6 @@
 import { createServerClient } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
+import { cookieOptions } from '@/lib/db/config';
 
 export async function proxy(request: NextRequest) {
   const nonce = Buffer.from(crypto.randomUUID()).toString('base64');
@@ -31,7 +32,7 @@ export async function proxy(request: NextRequest) {
   const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   if (url && key && request.cookies.getAll().some((c) => c.name.startsWith('sb-'))) {
     const db = createServerClient(url, key, {
-      cookieOptions: { httpOnly: true, sameSite: 'lax', secure: request.nextUrl.protocol === 'https:', path: '/' },
+      cookieOptions: cookieOptions(),
       cookies: {
         getAll: () => request.cookies.getAll(),
         setAll: (list) => {

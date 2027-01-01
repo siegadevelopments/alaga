@@ -1,3 +1,4 @@
+import { activeProfiles } from '@/lib/consent/read';
 import Link from 'next/link';
 import { Avatar } from '@/components/avatar';
 import { FamilyCircle } from '@/components/family-circle';
@@ -10,7 +11,7 @@ import { formatDay, manilaDate } from '@/lib/dates';
 import { requireCaregiver } from '@/lib/db/server';
 import { messages } from '@/lib/messages';
 import { readRecords } from '@/lib/records/read';
-import { buildToday, daysLeft, REFILL_DAYS } from '@/lib/records/schedule';
+import { buildToday, refillDays } from '@/lib/records/schedule';
 import { readSetup } from '@/lib/setup/read';
 
 const t = messages.today;
@@ -19,13 +20,7 @@ export default async function TodayPage() {
   const { db } = await requireCaregiver();
   const profiles = await db.from('profiles').select('id, nickname, relation, birth_year').order('created_at');
   if (profiles.error) throw new Error('profiles_lookup_failed');
-  const consented = await Promise.all(
-    profiles.data.map(async (p) => {
-      const result = await db.rpc('has_active_consent', { target: p.id });
-      if (result.error) throw new Error('consent_lookup_failed');
-      return { ...p, active: result.data === true };
-    }),
-  );
+  const consented = await activeProfiles(db, profiles.data);
 
   const now = new Date();
   const today = manilaDate(now);
@@ -40,8 +35,8 @@ export default async function TodayPage() {
   const items = buildToday(visible, now);
   const low = visible.medicines
     .filter((m) => !m.end_date || m.end_date >= today)
-    .map((m) => ({ medicine: m, days: daysLeft(m, now) }))
-    .filter((x): x is { medicine: typeof x.medicine; days: number } => x.days !== null && x.days <= REFILL_DAYS);
+    .map((m) => ({ medicine: m, days: refillDays(m, now) }))
+    .filter((x): x is { medicine: typeof x.medicine; days: number } => x.days !== null);
 
   const self = consented.find((p) => p.relation === 'self');
   const needsCheckup = !visible.checkups.some((c) => c.profile_id === self?.id && new Date(c.due_at) > now);

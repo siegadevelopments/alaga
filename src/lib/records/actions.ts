@@ -1,11 +1,10 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
-import { manilaDate } from '@/lib/dates';
 import { requireCaregiver } from '@/lib/db/server';
 import { idSchema } from '@/lib/family/schema';
 import { messages } from '@/lib/messages';
-import { manilaInstant } from './schedule';
+import { manilaInstant, stopPlan } from './schedule';
 import { checkupSchema, errandSchema, markSchema, medicineSchema, supplySchema, type Mark } from './schema';
 
 // Row-level security checks ownership and the database checks consent for every write here.
@@ -65,16 +64,15 @@ export async function updateSupply(medicineId: string, form: FormData) {
   refresh();
 }
 
-// Ending yesterday removes today's doses while keeping the history.
 export async function stopMedicine(medicineId: string) {
   const { db } = await requireCaregiver();
   const id = idSchema.parse(medicineId);
   const found = await db.from('medicines').select('start_date').eq('id', id).single();
   if (found.error) throw new Error('medicine_lookup_failed');
-  const yesterday = manilaDate(new Date(Date.now() - 86_400_000));
-  const result = yesterday < found.data.start_date
+  const plan = stopPlan(found.data.start_date, new Date());
+  const result = plan.remove
     ? await db.from('medicines').delete().eq('id', id)
-    : await db.from('medicines').update({ end_date: yesterday }).eq('id', id);
+    : await db.from('medicines').update({ end_date: plan.endDate }).eq('id', id);
   if (result.error) throw new Error('medicine_stop_failed');
   refresh();
 }

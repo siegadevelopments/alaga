@@ -1,5 +1,5 @@
 import { manilaDate } from '@/lib/dates';
-import { daysLeft, dosesOn, errandOn, REFILL_DAYS, type Checkup, type Errand, type Medicine } from '@/lib/records/schedule';
+import { dosesOn, errandOn, occurrenceKey, refillDays, type Checkup, type Errand, type Medicine } from '@/lib/records/schedule';
 
 export type Due = { profileId: string; key: string };
 export type DueInput = {
@@ -24,7 +24,7 @@ export function dueReminders(input: DueInput, now: Date): Due[] {
     const remindAt = at.getTime() - leadMinutes * MINUTE;
     if (remindAt > now.getTime() || remindAt <= now.getTime() - CATCH_UP) return;
     if (notBefore && remindAt < Date.parse(notBefore)) return;
-    if (input.marked.has(`${id}@${at.getTime()}`)) return;
+    if (input.marked.has(occurrenceKey(id, at))) return;
     due.push({ profileId, key: `${id}@${at.toISOString()}-${leadMinutes}` });
   };
 
@@ -34,8 +34,7 @@ export function dueReminders(input: DueInput, now: Date): Due[] {
     }
     // Once per count: updating the count allows a new alert.
     const ended = medicine.end_date !== null && medicine.end_date < manilaDate(now);
-    const left = ended ? null : daysLeft(medicine, now);
-    if (left !== null && left <= REFILL_DAYS) {
+    if (!ended && refillDays(medicine, now) !== null) {
       due.push({ profileId: medicine.profile_id, key: `refill:${medicine.id}@${medicine.supply_counted_at}` });
     }
   }

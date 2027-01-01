@@ -96,7 +96,7 @@ function DraftCard({ reading, profileId, today, medicines, onClose }: { reading:
       <div className="row">
         {/* The browser blocks Save while a required field is empty. */}
         {!noMedicine && <SubmitButton busy={saving}>{messages.records.save}</SubmitButton>}
-        <button type="button" className="button-secondary" onClick={() => onClose(false)}>{t.discard}</button>
+        <button type="button" className="button-secondary" disabled={saving} onClick={() => onClose(false)}>{t.discard}</button>
       </div>
     </form>
   );
@@ -147,7 +147,12 @@ export function MessageBox({ profileId, nickname, locked, today, medicines }: Pr
         <button type="submit" disabled={busy}>{t.send}</button>
       </form>
       {busy && <p role="status">{t.reading}</p>}
-      {reply && <p role="status" className="card">{reply}</p>}
+      {reply && (
+        <p role="status" className="card">
+          {reply} {result?.status === 'locked' && <a href="#consent">{t.toConsent}</a>}
+          {!locked && result?.status !== 'switch' && result?.status !== 'someone_else' && <a href="#add-records">{t.toForm}</a>}
+        </p>
+      )}
       {saved && <p role="status" className="done">✓ {t.saved}</p>}
       {result?.status === 'draft' && (
         <DraftCard

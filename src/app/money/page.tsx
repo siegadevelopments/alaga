@@ -1,3 +1,4 @@
+import { activeProfiles } from '@/lib/consent/read';
 import { Nav } from '@/components/nav';
 import { Ring } from '@/components/ring';
 import { SubmitButton } from '@/components/submit-button';
@@ -21,12 +22,7 @@ export default async function MoneyPage() {
   ]);
   if (account.error || profiles.error || spending.error) throw new Error('money_lookup_failed');
 
-  const people = [];
-  for (const p of profiles.data) {
-    const consent = await db.rpc('has_active_consent', { target: p.id });
-    if (consent.error) throw new Error('consent_lookup_failed');
-    if (consent.data === true) people.push(p);
-  }
+  const people = (await activeProfiles(db, profiles.data)).filter((p) => p.active);
   const rows = spending.data.filter((r) => r.spent_on.startsWith(month));
   const budget = account.data.health_budget_centavos as number | null;
   const { total, over } = monthSummary(rows, month, budget);

@@ -20,7 +20,7 @@ export const cases: Case[] = [
   med('Gamot sa altapresyon, Losartan, 6am araw-araw', 'losartan', ['06:00']),
   med('amoxicillin 250mg 6am 2pm 10pm', 'amoxicillin', ['06:00', '14:00', '22:00'], { dose: '250mg' }),
   med('Atorvastatin 20 mg 8pm daily', 'atorvastatin', ['20:00'], { dose: '20' }),
-  med('mtformin 500 8am 8pm', 'm', ['08:00', '20:00']),
+  med('mtformin 500 8am 8pm', 'formin', ['08:00', '20:00']),
   med('iron tablet 12nn', 'iron', ['12:00']),
   med('Calcium 1 tab 10am, may 30 pa', 'calcium', ['10:00'], { count: 30 }),
   med('Simula bukas, cetirizine 10mg 9pm', 'cetirizine', ['21:00'], { date: '2027-01-09' }),

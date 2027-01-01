@@ -1,4 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
+import { markedOccurrences, type Records } from '@/lib/records/schedule';
 import { dueReminders, type DueInput } from './due';
 
 export type Subscription = { id: string; owner_id: string; endpoint: string; p256dh: string; auth: string };
@@ -36,19 +37,16 @@ export async function runReminders(db: SupabaseClient, now: Date, send: Send, { 
       db.from('checkups').select('*').gte('due_at', yesterday).lte('due_at', new Date(now.getTime() + 90_000_000).toISOString()).order('id')),
     all<DueInput['errands'][number]>(() =>
       db.from('errands').select('*').or(`weekly.is.true,starts_at.gte.${yesterday}`).order('id')),
-    all<{ medicine_id: string | null; checkup_id: string | null; occurs_at: string }>(() =>
+    all<Records['healthMarks'][number]>(() =>
       db.from('health_marks').select('medicine_id, checkup_id, occurs_at').gte('occurs_at', yesterday).order('id')),
-    all<{ errand_id: string; occurs_at: string }>(() =>
+    all<Records['errandMarks'][number]>(() =>
       db.from('errand_marks').select('errand_id, occurs_at').gte('occurs_at', yesterday).order('id')),
   ]);
 
   const subscriptionsByOwner = Map.groupBy(subscriptions, (s) => s.owner_id);
   const profile = new Map(profiles.map((p) => [p.profile_id, p]));
   const consented = (row: { profile_id: string }) => profile.get(row.profile_id)?.consented === true;
-  const marked = new Set([
-    ...healthMarks.map((m) => `${m.medicine_id ?? m.checkup_id}@${Date.parse(m.occurs_at)}`),
-    ...errandMarks.map((m) => `${m.errand_id}@${Date.parse(m.occurs_at)}`),
-  ]);
+  const marked = markedOccurrences(healthMarks, errandMarks);
 
   const due = dueReminders(
     { medicines: medicines.filter(consented), checkups: checkups.filter(consented), errands, marked },

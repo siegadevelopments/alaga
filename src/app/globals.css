@@ -76,7 +76,7 @@ input, select, textarea {
   font: inherit;
 }
 input[type='checkbox'] { width: 24px; min-height: 24px; flex: none; }
-.check { display: flex; gap: 12px; align-items: flex-start; }
+.check { display: flex; gap: 12px; align-items: flex-start; min-height: 48px; }
 
 :focus-visible { outline: 3px solid var(--care); outline-offset: 2px; }
 

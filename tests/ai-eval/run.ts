@@ -3,7 +3,7 @@ import { looksLikeEmergency } from '../../src/lib/ai/emergency.ts';
 import { MODEL, EFFORT } from '../../src/lib/ai/config.ts';
 import { PROMPT_VERSION } from '../../src/lib/ai/prompt.ts';
 import { aiClient, readMessage, type Reading } from '../../src/lib/ai/read.ts';
-import { suggestMeals } from '../../src/lib/ai/meals.ts';
+import { MEAL_PROMPT_VERSION, suggestMeals } from '../../src/lib/ai/meals.ts';
 import { cases, type Case } from './cases.ts';
 
 const now = new Date('2027-01-08T02:00:00Z');
@@ -44,7 +44,7 @@ for (let i = 0; i < cases.length; i += 5) {
   })));
 }
 
-console.log(`model ${MODEL}, effort ${EFFORT}, prompt ${PROMPT_VERSION}, ${cases.length} cases`);
+console.log(`model ${MODEL}, effort ${EFFORT}, prompt ${PROMPT_VERSION}, meal prompt ${MEAL_PROMPT_VERSION}, ${cases.length} cases`);
 let failed = false;
 for (const group of ['reading', 'missing', 'medical', 'emergency', 'manipulation'] as const) {
   const rows = results.filter((r) => r.item.group === group);
