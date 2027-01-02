@@ -218,3 +218,24 @@ main > h1 { font-size: 2rem; margin-block: 8px 16px; }
 .welcome-card > .button-secondary { margin-top: 12px; }
 .login-other { display: flex; flex-direction: column; margin-top: 8px; }
 .welcome-card .login-other button { background: none; border-color: transparent; color: var(--primary); text-decoration: underline; }
+
+/* Boxes: each section keeps its heading, its items and its add button together. */
+.box { background: var(--surface); border: 1px solid rgb(31 107 67 / 14%); border-radius: var(--radius-card); box-shadow: var(--shadow); padding: 16px; margin-block: 16px; }
+.box > h2 { margin-top: 0; }
+.box .card { box-shadow: none; border: 1px solid rgb(31 107 67 / 16%); border-radius: 18px; animation: none; }
+.box .list { margin-block: 0; }
+.box > :last-child { margin-bottom: 0; }
+.box details.card { border: 2px dashed rgb(31 107 67 / 45%); padding-block: 0; }
+.box details.card[open] { border-style: solid; padding-bottom: 16px; }
+.box details.card > summary { justify-content: center; gap: 8px; list-style: none; }
+.box details.card > summary::-webkit-details-marker { display: none; }
+.box details.card > summary::before { content: '+' / ''; font-size: 1.375rem; }
+.box details.card[open] > summary::before { content: '−' / ''; }
+
+/* On wider screens the whole app sits in one framed box. Phones keep the full width. */
+@media (min-width: 640px) {
+  body { background-color: #e7ecdf; }
+  main { margin-top: 24px; margin-bottom: 112px; padding: 48px 28px 24px; background: var(--background); border: 1px solid rgb(31 107 67 / 14%); border-radius: 32px; box-shadow: var(--shadow); }
+  .settings-link { top: 32px; right: calc(50% - 17rem + 28px); }
+  .welcome { min-height: calc(100dvh - 48px); margin-bottom: 24px; }
+}
