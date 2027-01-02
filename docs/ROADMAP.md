@@ -23,13 +23,14 @@ Real data is entered through the app only. It never goes into code, tests or scr
 ### 3. Cybersecurity
 - [ ] CAPTCHA or per-visitor rate limit on sign-in
 - [ ] Same password rules and email confirmation on the hosted project
-- [ ] Fix the remaining code review items (done on `fix/review-items` except #34; waiting for CI to run the database and browser tests)
+- [x] Fix the remaining code review items (except #34 and the owner's decisions)
 - [ ] #34: generate database types (needs the local database)
 - [ ] Decide the review items only the owner can: #4 notice wording, #5 retention start, #16 notice when reminders pause at 18, #25 records after declining
 - [ ] Run a security review of both pull requests
-- [ ] Dependency and secret scanning on GitHub, and tests on every pull request (workflows written; not yet run)
+- [x] Dependency and secret scanning on GitHub, and tests on every pull request
 - [x] Owner: turn on secret scanning with push protection in GitHub settings
-- [ ] Owner: require the checks on `main` (after the first CI run)
+- [x] Owner: require a pull request and passing checks on `main`
+- [ ] Dependabot: decide on ESLint 10 and TypeScript 7 (#6, #7)
 - [ ] Two-step sign-in, required for any admin
 - [ ] Plan for a data breach: who is told, and by when
 
@@ -57,14 +58,16 @@ Nothing here is decided. Pick one to explore.
 ## Log
 
 ### Sat, 2 Jan 2027
-**Done** (on `fix/review-items`, not committed yet)
-- Fixed review items #12-15, #17, #20-24, #27-33, #35 and #36
+**Done**
+- Fixed review items #12-15, #17, #20-24, #27-33, #35 and #36: pull request #3, merged
 - Added CI tests, secret scanning, dependency checks, code scanning and Dependabot
-- Type check, lint, 82 unit tests and the build pass
+- All checks pass on `main`, including database, browser and load tests
+- `main` requires a pull request and passing checks
 
 **Not checked yet**
-- Database, browser and load tests: Docker is not installed on the development machine
-- The new GitHub workflows have never run
+- AI quality against the real model
+- Notifications on real phones
+- No hosted deployment
 
 **Note**
 - Pull requests #1 and #2 were merged on 1 January
