@@ -12,7 +12,7 @@ Updated every working day. Newest day first in the log. This repository is publi
 ### 2. Add real data
 Before any real family details go in:
 - [x] Decide where it will be hosted: Vercel Pro and Supabase, both in Singapore
-- [ ] Owner: set up the private test deployment (`docs/DEPLOY.md`)
+- [x] Owner: set up the private test deployment (`docs/DEPLOY.md`)
 - [ ] Lawyer review of the consent notice, guardian declaration and privacy setup
 - [ ] Decide: notice covers spending, food allergies and Google sign-in
 - [ ] Decide: when the proof-of-consent retention period starts
@@ -37,18 +37,23 @@ Real data is entered through the app only. It never goes into code, tests or scr
 
 ### 4. Messaging and notifications
 - [ ] Test phone notifications on a real Android phone and an iPhone
-- [ ] Schedule the reminder job on the host
-- [ ] Choose an email provider for codes
+- [x] Schedule the reminder job on the host
+- [x] Choose an email provider for codes: Resend (its terms still need the lawyer's review)
 - [ ] Decide on other channels (SMS, Messenger, Viber): cost, consent and data terms
 
 No health details or names in any notification.
 
 ### 5. Super admin dashboard
-- [ ] Decide what an admin may see. Suggested: counts, system health and support actions, never health records
-- [ ] Decide who is an admin and how that is granted
-- [ ] Add it to the requirements, then build with an access log
+- [x] Decide what an admin may see: counts, system health and disabling an account, never health records
+- [ ] Build it with an access log: M-U8 in the mobile plan
 
-### 6. New ideas
+### 6. Native app for Android and iPhone
+Plan: `docs/plans/2027-01-02-1900-feat-mobile-app-and-admin-plan.md`
+- [ ] Owner: review the plan and answer D1-D5
+- [ ] Owner: start business registration, needed for Google's organization account
+- [ ] M-U1: shared code and an empty app
+
+### 7. New ideas
 Nothing here is decided. Pick one to explore.
 - A share view so a sibling can help with a parent's reminders
 - A one-page summary to show the doctor at a check-up
@@ -65,11 +70,13 @@ Nothing here is decided. Pick one to explore.
 - All checks pass on `main`, including database, browser and load tests
 - `main` requires a pull request and passing checks
 - Chose Vercel and Supabase in Singapore; wrote the deployment steps
+- Private test deployment is live, for made-up data only
+- Member page asks for consent once: pull request #10, merged
+- Wrote the plan for a native app and an admin dashboard
 
 **Not checked yet**
 - AI quality against the real model
 - Notifications on real phones
-- No hosted deployment
 
 **Note**
 - Pull requests #1 and #2 were merged on 1 January

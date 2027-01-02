@@ -12,8 +12,10 @@ Enter secrets only in Vercel, Supabase or an ignored `.env` file. Never in Git, 
    ```sh
    npx supabase login
    npx supabase link --project-ref <project-ref>
-   npx supabase db push
+   npx supabase db push --remote
    ```
+
+   Without `--remote`, only a local database is updated.
 
    Do not run `supabase config push`: `supabase/config.jsonc` holds local addresses and limits.
 
