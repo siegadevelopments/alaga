@@ -59,17 +59,23 @@ export default async function MemberPage({ params }: { params: Promise<{ id: str
       <div id="add-records" />
       {consent.state === 'active' && (
         <>
-          <h2>{t.medicines}</h2>
-          <MedicineList medicines={records.medicines} now={now} />
-          <MedicineForm profileId={id} today={today} />
-          <h2>{t.checkups}</h2>
-          <CheckupList checkups={records.checkups} now={now} />
-          <CheckupForm profileId={id} />
+          <section className="box">
+            <h2>{t.medicines}</h2>
+            <MedicineList medicines={records.medicines} now={now} />
+            <MedicineForm profileId={id} today={today} />
+          </section>
+          <section className="box">
+            <h2>{t.checkups}</h2>
+            <CheckupList checkups={records.checkups} now={now} />
+            <CheckupForm profileId={id} />
+          </section>
         </>
       )}
-      <h2>{t.errands}</h2>
-      <ErrandList errands={records.errands} />
-      <ErrandForm profileId={id} />
+      <section className="box">
+        <h2>{t.errands}</h2>
+        <ErrandList errands={records.errands} />
+        <ErrandForm profileId={id} />
+      </section>
       {/* Of no use until there is consent, but it still warns about emergencies. */}
       {locked && messageBox}
       <Nav current="family" />

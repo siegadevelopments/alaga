@@ -19,12 +19,14 @@ export default async function MealsPage() {
     <main>
       <h1>{t.title}</h1>
       <HouseholdForm budget={account.data.food_budget_centavos} size={account.data.household_size} />
-      <h2>{t.restrictions}</h2>
-      <p className="muted">{t.restrictionsNote}</p>
-      {people.map((p) => {
-        const row = restrictions.data.find((r) => r.profile_id === p.id);
-        return <RestrictionForm key={p.id} profileId={p.id} nickname={p.nickname} allergies={row?.allergies ?? ''} other={row?.other ?? ''} />;
-      })}
+      <section className="box">
+        <h2>{t.restrictions}</h2>
+        <p className="muted">{t.restrictionsNote}</p>
+        {people.map((p) => {
+          const row = restrictions.data.find((r) => r.profile_id === p.id);
+          return <RestrictionForm key={p.id} profileId={p.id} nickname={p.nickname} allergies={row?.allergies ?? ''} other={row?.other ?? ''} />;
+        })}
+      </section>
       <MealIdeas />
       <Nav current="meals" />
     </main>

@@ -78,7 +78,7 @@ export default async function TodayPage() {
         const lapsed = p.relation === 'child' && !p.active && Number(today.slice(0, 4)) - p.birth_year >= 18;
         if (!own && !lapsed && mine.length === 0 && supplies.length === 0) return null;
         return (
-          <section key={p.id} aria-label={own ? t.forYou : p.nickname}>
+          <section key={p.id} className="box" aria-label={own ? t.forYou : p.nickname}>
             <h2>{own ? t.forYou : p.nickname}</h2>
             {supplies.map((x) => (
               <p key={x.medicine.id} className="notice">
