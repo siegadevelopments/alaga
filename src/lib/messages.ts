@@ -276,7 +276,7 @@ export const messages = {
   consent: {
     ready: 'Records are on.',
     decides: (name: string) => `${name} decides what is saved about their health.`,
-    none: 'Send them a link so they can choose.',
+    none: (name: string) => `Health records stay off until ${name} agrees. Make a link, then send it to them in your chat app.`,
     pending: (date: string) => `Waiting for their answer. The link works until ${date}.`,
     expired: 'The last link expired. You can send a new one.',
     declined: 'They chose not to. Nothing about their health can be saved. You can still add errands.',

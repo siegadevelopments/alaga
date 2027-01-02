@@ -28,11 +28,24 @@ export default async function MemberPage({ params }: { params: Promise<{ id: str
   const kind = consentKind(profile.data.relation, profile.data.birth_year, Number(today.slice(0, 4)), profile.data.needs_guardian);
   const records = await readRecords(db, id);
   const t = messages.records;
+  const locked = consent.state !== 'active';
+  const steps = await readSetup(db);
+  // While the next step is consent, the card below already asks for it. Asking twice confuses.
+  const asking = locked && steps?.find((s) => !s.done)?.key === 'consent';
+  const messageBox = (
+    <MessageBox
+      profileId={id}
+      nickname={profile.data.nickname}
+      locked={locked}
+      today={today}
+      medicines={records.medicines.filter((m) => !m.end_date || m.end_date >= today).map((m) => ({ id: m.id, name: m.name }))}
+    />
+  );
 
   return (
     <main>
       <h1>{profile.data.nickname}</h1>
-      <SetupGuide steps={await readSetup(db)} />
+      {!asking && <SetupGuide steps={steps} />}
       <div id="consent">
       <ConsentCard
         profileId={id}
@@ -42,13 +55,7 @@ export default async function MemberPage({ params }: { params: Promise<{ id: str
         consent={consent}
       />
       </div>
-      <MessageBox
-        profileId={id}
-        nickname={profile.data.nickname}
-        locked={consent.state !== 'active'}
-        today={today}
-        medicines={records.medicines.filter((m) => !m.end_date || m.end_date >= today).map((m) => ({ id: m.id, name: m.name }))}
-      />
+      {!locked && messageBox}
       <div id="add-records" />
       {consent.state === 'active' && (
         <>
@@ -63,6 +70,8 @@ export default async function MemberPage({ params }: { params: Promise<{ id: str
       <h2>{t.errands}</h2>
       <ErrandList errands={records.errands} />
       <ErrandForm profileId={id} />
+      {/* Of no use until there is consent, but it still warns about emergencies. */}
+      {locked && messageBox}
       <Nav current="family" />
     </main>
   );

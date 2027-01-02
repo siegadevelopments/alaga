@@ -55,7 +55,7 @@ export function ConsentCard({ profileId, nickname, adultChild, kind, consent }: 
   }
 
   const status = {
-    none: t.none,
+    none: t.none(nickname),
     pending: consent.state === 'pending' ? t.pending(formatDay(consent.expiresAt)) : '',
     expired: t.expired,
     declined: t.declined,

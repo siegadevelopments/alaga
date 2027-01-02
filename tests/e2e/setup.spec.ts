@@ -19,7 +19,9 @@ test('a new caregiver is walked from an empty app to a first reminder', async ({
   await page.getByLabel('Year they were born').fill('2019');
   await page.getByRole('button', { name: 'Add', exact: true }).click();
 
-  await expect(guide.getByRole('heading', { name: 'Confirm you care for Miguel' })).toBeVisible();
+  // The page asks for this once, in its own card, not again in the guide.
+  await expect(page.getByRole('heading', { name: "Are you Miguel's parent or legal guardian?" })).toBeVisible();
+  await expect(guide).toHaveCount(0);
   await page.getByRole('checkbox').check();
   await page.getByRole('button', { name: 'Confirm' }).click();
 
