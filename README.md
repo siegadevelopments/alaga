@@ -24,6 +24,7 @@ Login codes arrive in the test mailbox. Message entry and meal ideas need `ANTHR
 ## Owner tasks
 
 - Before real users: complete the launch checklist in `docs/SECURITY.md`.
+- Deploying to Vercel and Supabase: `docs/DEPLOY.md`.
 - Hosted database: apply the migrations, then run `supabase/schedule-reminders.sql` once.
 - Withdraw a family member's consent: `node --env-file=<env file> scripts/withdraw-consent.ts <profile-id>`. The profile ID is in their exported file.
 

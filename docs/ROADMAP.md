@@ -11,7 +11,8 @@ Updated every working day. Newest day first in the log. This repository is publi
 
 ### 2. Add real data
 Before any real family details go in:
-- [ ] Decide where it will be hosted (hosted Supabase and app server)
+- [x] Decide where it will be hosted: Vercel Pro and Supabase, both in Singapore
+- [ ] Owner: set up the private test deployment (`docs/DEPLOY.md`)
 - [ ] Lawyer review of the consent notice, guardian declaration and privacy setup
 - [ ] Decide: notice covers spending, food allergies and Google sign-in
 - [ ] Decide: when the proof-of-consent retention period starts
@@ -63,6 +64,7 @@ Nothing here is decided. Pick one to explore.
 - Added CI tests, secret scanning, dependency checks, code scanning and Dependabot
 - All checks pass on `main`, including database, browser and load tests
 - `main` requires a pull request and passing checks
+- Chose Vercel and Supabase in Singapore; wrote the deployment steps
 
 **Not checked yet**
 - AI quality against the real model
