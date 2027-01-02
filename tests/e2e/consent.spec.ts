@@ -20,6 +20,8 @@ test('a parent agrees on their own phone and records turn on', async ({ page, br
   await signUp(page);
   await addMember(page, 'Nanay', 'Parent', 1960);
   await checkScreen(page);
+  // One request for consent on this screen, not a second one in the setup guide.
+  await expect(page.getByRole('region', { name: 'Getting set up' })).toHaveCount(0);
   await page.getByRole('button', { name: 'Make a consent link' }).click();
   const url = await page.getByLabel('Consent link').inputValue();
 
